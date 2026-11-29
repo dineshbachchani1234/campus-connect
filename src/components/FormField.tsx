@@ -2,6 +2,13 @@ import { useId, type ReactElement } from 'react'
 import { cloneElement } from 'react'
 import { Label } from '@/components/ui/label'
 
+/**
+ * Classes for an Input inside a FormField: 44px tall, and 16px text on every width so
+ * iPhone Safari does not zoom in. A field with an error gets a red border, and the ring
+ * only while focused, so you can still see which field has focus.
+ */
+export const fieldInputClass = 'h-11 md:text-base aria-invalid:ring-0 aria-invalid:focus-visible:ring-3'
+
 interface Props {
   label: string
   hint?: string
