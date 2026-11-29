@@ -1,48 +1,92 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import { BellIcon, MapPinIcon, MessageCircleIcon, RepeatIcon } from 'lucide-react'
+import { AvatarStack } from '@/components/AvatarStack'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DAY_NAME, formatTime, personById } from '@/lib/plans'
 import { useAppStore } from '@/store/useAppStore'
 
+/** ["Aditi", "Rahul", "Mei"] -> "Aditi, Rahul and Mei" */
+const joinNames = (names: string[]) =>
+  names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+
 // T3 sheet 4: pops up after the session ends. "Make this weekly?" Owner: Furqan.
-// Opens whenever store.meetupPromptPlanId is set (demo panel or Group chat trigger).
-// TODO(Furqan): show who you met, the weekly day/time, and polish copy and layout.
+// Opens on any screen whenever store.meetupPromptPlanId is set (demo panel or Group chat trigger).
+// Feedback #4: says exactly what "weekly" will do before the tap, then confirms with a toast.
 export function AfterMeetupPrompt() {
   const planId = useAppStore((s) => s.meetupPromptPlanId)
   const plan = useAppStore((s) => s.plans.find((p) => p.id === planId))
+  const alreadyWeekly = useAppStore((s) => s.groups.some((g) => g.planId === planId))
   const makeWeekly = useAppStore((s) => s.makeWeekly)
   const dismiss = useAppStore((s) => s.dismissMeetupPrompt)
   const navigate = useNavigate()
 
+  // Keep the last plan so the text does not go blank while the dialog animates out
+  const [shown, setShown] = useState(plan)
+  if (plan && plan !== shown) setShown(plan)
+
+  const others = shown?.attendeeIds.filter((id) => id !== 'me') ?? []
+  const firstNames = others.map((id) => personById(id)?.name.split(' ')[0]).filter((n): n is string => !!n)
+
+  const accept = () => {
+    if (!plan) return
+    makeWeekly(plan.id)
+    if (alreadyWeekly) toast.info('This is already a weekly group.')
+    else toast.success('Weekly group created. Reminder is on.')
+    navigate('/groups')
+  }
+
   return (
     <Dialog open={!!plan} onOpenChange={(open) => !open && dismiss()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Make this weekly?</DialogTitle>
-          <DialogDescription>Your {plan?.title.toLowerCase()} just wrapped up. (Placeholder)</DialogDescription>
+      <DialogContent className="gap-5 p-5">
+        <DialogHeader className="items-center gap-3 pt-2 text-center">
+          {others.length > 0 && <AvatarStack ids={[...others, 'me']} />}
+          <DialogDescription className="text-base">
+            Your {shown?.title.toLowerCase()} just wrapped up.
+            {firstNames.length > 0 && <> You met {joinNames(firstNames)}.</>}
+          </DialogDescription>
+          <DialogTitle className="text-xl leading-tight font-semibold">Make this a weekly plan?</DialogTitle>
         </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" onClick={dismiss}>
-            Not now
+
+        {/* What "weekly" means, so nobody has to guess before tapping */}
+        {shown && (
+          <section aria-label="What happens if you make it weekly" className="rounded-xl border bg-card p-4">
+            <ul className="space-y-2.5">
+              <li className="flex items-start gap-2.5 text-base font-medium">
+                <RepeatIcon className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                Every {DAY_NAME[shown.day]} at {formatTime(shown.startTime)}
+              </li>
+              <li className="flex items-start gap-2.5 text-base font-medium">
+                <MapPinIcon className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                {shown.place}
+              </li>
+              <li className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                <BellIcon className="mt-0.5 size-4 shrink-0" aria-hidden />A reminder before each one
+              </li>
+              <li className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                <MessageCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                Same group chat, saved in My Groups
+              </li>
+            </ul>
+          </section>
+        )}
+
+        {/* One strong button on top, a calm way out below it (Apple alerts: default button at the top of a stack) */}
+        <div className="grid gap-3">
+          <Button size="xl" onClick={accept}>
+            <RepeatIcon aria-hidden /> Yes, make it weekly
           </Button>
-          <Button
-            onClick={() => {
-              if (!plan) return
-              makeWeekly(plan.id)
-              toast.success('Weekly group created. Reminder is on.')
-              navigate('/groups')
-            }}
-          >
-            Yes, make it weekly
-          </Button>
-        </DialogFooter>
+          <div className="space-y-1.5">
+            <Button size="xl" variant="outline" onClick={dismiss}>
+              Not now
+            </Button>
+            <p className="text-center text-sm text-muted-foreground">
+              No rush. You can still make it weekly later from My Groups.
+            </p>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   )
