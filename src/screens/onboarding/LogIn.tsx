@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { FormField } from '@/components/FormField'
@@ -7,39 +7,38 @@ import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useFormFields } from '@/hooks/useFormFields'
-import { checkEmail, normalizeEmail } from '@/lib/validation'
+import { normalizeEmail } from '@/lib/validation'
 import { useAppStore } from '@/store/useAppStore'
 
-/**
- * 44px tall, and 16px text on every width so iPhone Safari does not zoom in.
- * A field with an error gets a red border, and the ring only while focused, so you can still see which field has focus.
- */
-const INPUT = 'h-11 md:text-base aria-invalid:ring-0 aria-invalid:focus-visible:ring-3'
-
-/** Log in only checks the email. Any password works in this prototype, so it never shows an error. */
-const noCheck = () => undefined
+/** 44px tall, and 16px text on every width so iPhone Safari does not zoom in */
+const INPUT = 'h-11 md:text-base'
 
 // T3 sheet 1: Welcome back, email, password, Log in. Owner: Furqan.
-// Feedback 2: real labelled inputs, focus rings and errors under each field.
+// Feedback 2: real labelled inputs and focus rings.
+// No field errors here: someone logging in knows their email. With a real backend, a wrong
+// email or password would get one message after Log in ("Email or password is incorrect").
 export function LogIn() {
   const user = useAppStore((s) => s.user)
   const logIn = useAppStore((s) => s.logIn)
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
-  const { values, field, errorFor, validate } = useFormFields(
-    { email: '', password: '' },
-    { email: checkEmail, password: noCheck },
-  )
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const emailRef = useRef<HTMLInputElement>(null)
 
   if (user && !busy) return <Navigate to="/home" replace />
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (busy || !validate()) return
+    if (busy) return
+    // Nothing to log in with yet: put the cursor in the email field instead of going on
+    if (!email.trim()) {
+      emailRef.current?.focus()
+      return
+    }
     setBusy(true)
     setTimeout(() => {
-      logIn(normalizeEmail(values.email))
+      logIn(normalizeEmail(email))
       const firstName = useAppStore.getState().user?.name.split(' ')[0]
       toast.success(firstName ? `Welcome back, ${firstName}!` : 'Welcome back!')
       navigate('/home', { replace: true })
@@ -53,9 +52,12 @@ export function LogIn() {
         <p className="text-muted-foreground">Log in with your Northeastern email.</p>
 
         <form noValidate onSubmit={onSubmit} className="grid gap-5">
-          <FormField label="Northeastern email" error={errorFor('email')}>
+          <FormField label="Northeastern email">
             <Input
-              {...field('email')}
+              ref={emailRef}
+              name="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className={INPUT}
               type="email"
               inputMode="email"
@@ -67,18 +69,17 @@ export function LogIn() {
             />
           </FormField>
 
-          <FormField label="Password" error={errorFor('password')}>
-            <PasswordInput {...field('password')} className={INPUT} autoComplete="current-password" />
+          <FormField label="Password">
+            <PasswordInput
+              name="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={INPUT}
+              autoComplete="current-password"
+            />
           </FormField>
 
-          <Button
-            type="submit"
-            // Keep focus in the field on press, so an error appearing on blur cannot push the button away mid-click
-            onMouseDown={(e) => e.preventDefault()}
-            size="xl"
-            loading={busy}
-            className="mt-1"
-          >
+          <Button type="submit" size="xl" loading={busy} className="mt-1">
             {busy ? 'Logging in' : 'Log in'}
           </Button>
         </form>
