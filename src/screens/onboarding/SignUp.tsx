@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { FormField } from '@/components/FormField'
+import { FormField, fieldInputClass } from '@/components/FormField'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -10,12 +10,6 @@ import { Input } from '@/components/ui/input'
 import { useFormFields } from '@/hooks/useFormFields'
 import { MIN_PASSWORD_LENGTH, checkEmail, checkName, checkPassword, normalizeEmail } from '@/lib/validation'
 import { useAppStore } from '@/store/useAppStore'
-
-/**
- * 44px tall, and 16px text on every width so iPhone Safari does not zoom in.
- * A field with an error gets a red border, and the ring only while focused, so you can still see which field has focus.
- */
-const INPUT = 'h-11 md:text-base aria-invalid:ring-0 aria-invalid:focus-visible:ring-3'
 
 // T3 sheet 1: name, NU email, password, Create account. Owner: Furqan.
 // Feedback 2: real labelled inputs, a placeholder that shows the format, focus rings and errors under each field.
@@ -58,7 +52,7 @@ export function SignUp() {
           <FormField label="Name" error={errorFor('name')}>
             <Input
               {...field('name')}
-              className={INPUT}
+              className={fieldInputClass}
               autoComplete="name"
               autoCapitalize="words"
               placeholder="Maya Chen"
@@ -72,7 +66,7 @@ export function SignUp() {
           >
             <Input
               {...field('email')}
-              className={INPUT}
+              className={fieldInputClass}
               type="email"
               inputMode="email"
               autoComplete="email"
@@ -93,7 +87,7 @@ export function SignUp() {
             }
             error={errorFor('password')}
           >
-            <PasswordInput {...field('password')} className={INPUT} autoComplete="new-password" />
+            <PasswordInput {...field('password')} className={fieldInputClass} autoComplete="new-password" />
           </FormField>
 
           <div className="space-y-2 pt-1">

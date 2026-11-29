@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { FormField } from '@/components/FormField'
+import { FormField, fieldInputClass } from '@/components/FormField'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -9,9 +9,6 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { normalizeEmail } from '@/lib/validation'
 import { useAppStore } from '@/store/useAppStore'
-
-/** 44px tall, and 16px text on every width so iPhone Safari does not zoom in */
-const INPUT = 'h-11 md:text-base'
 
 // T3 sheet 1: Welcome back, email, password, Log in. Owner: Furqan.
 // Feedback 2: real labelled inputs and focus rings.
@@ -58,7 +55,7 @@ export function LogIn() {
               name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={INPUT}
+              className={fieldInputClass}
               type="email"
               inputMode="email"
               autoComplete="username"
@@ -74,7 +71,7 @@ export function LogIn() {
               name="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={INPUT}
+              className={fieldInputClass}
               autoComplete="current-password"
             />
           </FormField>
