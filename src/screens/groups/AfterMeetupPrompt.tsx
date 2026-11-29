@@ -32,10 +32,11 @@ export function AfterMeetupPrompt() {
 
   const accept = () => {
     if (!plan) return
-    makeWeekly(plan.id)
+    const group = makeWeekly(plan.id)
     if (alreadyWeekly) toast.info('This is already a weekly group.')
     else toast.success('Weekly group created. Reminder is on.')
-    navigate('/groups')
+    // My Groups marks this one as "Just added" so it is easy to spot
+    navigate('/groups', { state: { newGroupId: group?.id } })
   }
 
   return (

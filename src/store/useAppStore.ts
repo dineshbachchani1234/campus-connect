@@ -41,6 +41,8 @@ interface AppState {
   /** Demo trigger for Task 2: marks the meetup as finished and opens the prompt */
   endMeetup: (planId: string) => void
   makeWeekly: (planId: string) => Group | null
+  /** Opens the "Make this weekly?" prompt again for a plan that already met (from My Groups) */
+  openMeetupPrompt: (planId: string) => void
   dismissMeetupPrompt: () => void
   setReminder: (groupId: string, on: boolean) => void
 
@@ -169,6 +171,7 @@ export const useAppStore = create<AppState>()(
         set({ groups: [...groups, group], meetupPromptPlanId: null })
         return group
       },
+      openMeetupPrompt: (planId) => set({ meetupPromptPlanId: planId }),
       dismissMeetupPrompt: () => set({ meetupPromptPlanId: null }),
       setReminder: (groupId, on) =>
         set((s) => ({ groups: s.groups.map((g) => (g.id === groupId ? { ...g, reminderOn: on } : g)) })),
