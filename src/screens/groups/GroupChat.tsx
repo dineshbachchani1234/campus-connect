@@ -29,7 +29,6 @@ export function GroupChat() {
   const joined = useIsJoined(planId)
   const allMessages = useAppStore((s) => s.messages)
   const sendMessage = useAppStore((s) => s.sendMessage)
-  const endMeetup = useAppStore((s) => s.endMeetup)
   const [draft, setDraft] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -119,16 +118,6 @@ export function GroupChat() {
       <ScreenHeader title={`Group chat (${memberIds.length})`} back={back} subtitle={summary} />
 
       <Screen className="gap-0 pb-2">
-        {/* Facilitator only: tucked away so testers don't trip over it. Moves to the demo panel (#15). */}
-        <details className="mb-3 self-center text-xs text-muted-foreground">
-          <summary className="cursor-pointer rounded px-2 py-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-            Facilitator tools
-          </summary>
-          <Button variant="outline" size="sm" className="mt-2 h-9" onClick={() => endMeetup(plan.id)}>
-            Demo: end this meetup now
-          </Button>
-        </details>
-
         {messages.length === 0 ? (
           <div className="my-auto flex flex-col items-center gap-3 px-6 py-10 text-center">
             <span className="flex size-14 items-center justify-center rounded-full bg-accent text-accent-foreground">
