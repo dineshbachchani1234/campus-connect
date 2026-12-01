@@ -105,7 +105,7 @@ Ask these and write the answers in `participants.md`.
 
 > Imagine you just downloaded this app. Go ahead and sign up. You can use any made-up name and any email that ends in @northeastern.edu.
 
-This checks feedback 2 (real inputs). It is not one of the three tasks, so do not start a task in the demo panel. If they get stuck for more than a minute, open the demo panel and use **Skip sign up (log in as Maya)**.
+This checks feedback 2 (real inputs). It is not one of the three tasks, so do not start a task in the demo panel. If they get stuck for more than a minute, open the demo panel and use **Skip sign up (log in as Dinesh)**.
 
 ### Task 1: Find and join a plan
 

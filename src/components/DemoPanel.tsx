@@ -277,12 +277,12 @@ export function DemoPanel() {
                 <Button
                   variant="outline"
                   onClick={() => {
-                    logIn('chen.maya@northeastern.edu')
+                    logIn('bachchani.dinesh@northeastern.edu')
                     navigate('/home')
                     close()
                   }}
                 >
-                  Skip sign up (log in as Maya)
+                  Skip sign up (log in as Dinesh)
                 </Button>
               )}
               <Button
