@@ -66,7 +66,7 @@ const freshData = () => ({
   meetupPromptPlanId: null,
 })
 
-/** NU emails look like "last.first@northeastern.edu", so "chen.maya" becomes "Maya Chen" */
+/** NU emails look like "last.first@northeastern.edu", so "bachchani.dinesh" becomes "Dinesh Bachchani" */
 const nameFromEmail = (email: string) => {
   const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()
   const parts = (email.split('@')[0] ?? '').split(/[._]/).filter(Boolean)
@@ -179,7 +179,13 @@ export const useAppStore = create<AppState>()(
       setDemo: (patch) => set((s) => ({ demo: { ...s.demo, ...patch } })),
       resetAll: () => set({ user: null, ...freshData() }),
     }),
-    { name: 'campus-connect-v1', version: 1 },
+    {
+      name: 'campus-connect-v1',
+      // Version 2 replaced the sample students with our team's names. Older saved data points at
+      // people who no longer exist, so start fresh (signed out, sample data) instead of migrating it.
+      version: 2,
+      migrate: () => ({ user: null, ...freshData() }) as unknown as AppState,
+    },
   ),
 )
 

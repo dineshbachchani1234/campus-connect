@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DAY_NAME, formatTime, personById } from '@/lib/plans'
 import { useAppStore } from '@/store/useAppStore'
 
-/** ["Aditi", "Rahul", "Mei"] -> "Aditi, Rahul and Mei" */
+/** ["Saravjit", "Furqan", "Akash"] -> "Saravjit, Furqan and Akash" */
 const joinNames = (names: string[]) =>
   names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 

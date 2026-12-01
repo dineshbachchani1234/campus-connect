@@ -20,5 +20,5 @@ export function checkPassword(password: string): string | undefined {
   if (password.length < MIN_PASSWORD_LENGTH) return `Use at least ${MIN_PASSWORD_LENGTH} characters.`
 }
 
-/** Emails are saved lowercase so "Chen.Maya@Northeastern.edu" and "chen.maya@northeastern.edu" match */
+/** Emails are saved lowercase so "Bachchani.Dinesh@Northeastern.edu" and "bachchani.dinesh@northeastern.edu" match */
 export const normalizeEmail = (email: string) => email.trim().toLowerCase()
