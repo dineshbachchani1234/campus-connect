@@ -66,7 +66,7 @@ Then start a new Claude Code session in this folder. Before any UI work, ask Cla
 
 The full list is in `.claude/skills/campus-connect-ui/SKILL.md`. The short version:
 
-- Works at phone width (375px) and inside the desktop phone frame
+- Works at phone width (375px), tablet (768px) and laptop (1440px)
 - Every tappable thing looks tappable and is at least 44px tall
 - You can reach every control with Tab and see the focus ring
 - Each action gives visible feedback (toast, new screen or state change)

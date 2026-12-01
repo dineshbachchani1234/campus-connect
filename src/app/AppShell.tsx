@@ -1,30 +1,40 @@
+import type { CSSProperties } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { BottomNav } from '@/components/BottomNav'
 import { DemoPanel } from '@/components/DemoPanel'
+import { SideNav } from '@/components/SideNav'
 import { Toaster } from '@/components/ui/sonner'
 import { AfterMeetupPrompt } from '@/screens/groups/AfterMeetupPrompt'
 
-/** Screens without the bottom tab bar */
+/** Screens without navigation (before you sign in) */
 const NO_NAV = ['/', '/signup', '/login']
+/** List screens that use the full width for a grid of cards */
+const WIDE = ['/home', '/groups']
 
 /**
- * Wraps every screen. On a phone it fills the screen; on a laptop it shows a
- * centered phone-sized frame, so testers see the same layout everywhere.
+ * Wraps every screen and adapts to the screen size:
+ * - Phones (under 768px): full screen with the bottom tab bar.
+ * - Tablets and laptops: a sidebar on the left and content centered at a readable width.
+ *   Lists (Home, My Groups) go wide with a grid of cards; forms and details stay narrow.
+ * ScreenHeader and Screen read the width from --content-max.
  */
 export function AppShell() {
   const { pathname } = useLocation()
   const showNav = !NO_NAV.includes(pathname)
+  const contentMax = !showNav ? '28rem' : WIDE.includes(pathname) ? '72rem' : '42rem'
   return (
-    <div className="min-h-dvh bg-muted sm:flex sm:items-center sm:justify-center sm:py-8">
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-(--app-max-width) flex-col bg-background sm:min-h-[820px] sm:overflow-hidden sm:rounded-[2rem] sm:border sm:shadow-xl">
-        <div className="flex flex-1 flex-col sm:max-h-[820px] sm:overflow-y-auto">
-          <Outlet />
-        </div>
+    <div className="min-h-dvh bg-background md:flex">
+      {showNav && <SideNav />}
+      <div
+        className="relative flex min-h-dvh min-w-0 flex-1 flex-col"
+        style={{ '--content-max': contentMax } as CSSProperties}
+      >
+        <Outlet />
         {showNav && <BottomNav />}
-        <AfterMeetupPrompt />
-        <DemoPanel />
-        <Toaster />
       </div>
+      <AfterMeetupPrompt />
+      <DemoPanel />
+      <Toaster />
     </div>
   )
 }

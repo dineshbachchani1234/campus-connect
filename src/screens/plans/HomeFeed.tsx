@@ -15,7 +15,7 @@ import { FilterSheet } from '@/screens/plans/FilterSheet'
 // T3 sheet 2: Campus Plans feed. Owner: Dinesh (issue #12).
 // Feedback 1: plans must look tappable (PlanCard), and set apart from plain text (day headings are quiet text).
 // Feedback 5: Create a plan is the first thing under the header, comes back as a floating button
-// once you scroll past it, and is offered again in the empty state.
+// once you scroll past it (phones; the sidebar has it on larger screens), and is offered again in the empty state.
 
 function PlanCardSkeleton() {
   return (
@@ -88,7 +88,7 @@ export function HomeFeed() {
         }
       />
       <Screen>
-        <Button size="xl" asChild>
+        <Button size="xl" asChild className="md:w-fit md:self-start md:px-6">
           <Link to="/create" ref={createRef}>
             <PlusIcon /> Create a plan
           </Link>
@@ -99,7 +99,7 @@ export function HomeFeed() {
         </div>
 
         {status === 'loading' && (
-          <div className="grid gap-3" role="status" aria-label="Loading plans">
+          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3" role="status" aria-label="Loading plans">
             <PlanCardSkeleton />
             <PlanCardSkeleton />
             <PlanCardSkeleton />
@@ -139,7 +139,7 @@ export function HomeFeed() {
               <h2 id={`day-${day}`} className="text-sm font-semibold text-muted-foreground">
                 {DAY_NAME[day]} · {dayPlans.length} {dayPlans.length === 1 ? 'plan' : 'plans'}
               </h2>
-              <ul className="grid gap-3">
+              <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
                 {dayPlans.map((plan) => (
                   <li key={plan.id}>
                     <PlanCard plan={plan} joined={joinedPlanIds.includes(plan.id)} />
@@ -161,7 +161,7 @@ export function HomeFeed() {
         {/* Floating Create button, appears once the main one is scrolled away */}
         <div
           className={cn(
-            'pointer-events-none sticky bottom-20 z-20 -mt-4 flex justify-end transition-opacity sm:bottom-4',
+            'pointer-events-none sticky bottom-20 z-20 -mt-4 flex justify-end transition-opacity md:hidden',
             showFab ? 'opacity-100' : 'opacity-0',
           )}
           aria-hidden={!showFab}

@@ -20,25 +20,27 @@ export function ScreenHeader({ title, back, action, subtitle }: Props) {
   // Facilitator shortcut: hold the title to open the demo panel (issue #15)
   const longPress = useLongPress(() => useDemoMode.getState().openPanel())
   return (
-    <header className="sticky top-0 z-10 border-b bg-background/95 px-4 pt-4 pb-3 backdrop-blur">
-      <div className="flex min-h-10 items-center gap-2">
-        {back && (
-          <Button
-            variant="ghost"
-            size="icon-lg"
-            aria-label="Go back"
-            className="-ml-2"
-            onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))}
-          >
-            <ChevronLeftIcon className="size-5" />
-          </Button>
-        )}
-        <h1 className="flex-1 truncate text-xl font-semibold select-none" {...longPress}>
-          {title}
-        </h1>
-        {action}
+    <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+      <div className="mx-auto w-full max-w-(--content-max) px-4 pt-4 pb-3 md:px-8 md:pt-6">
+        <div className="flex min-h-10 items-center gap-2">
+          {back && (
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              aria-label="Go back"
+              className="-ml-2"
+              onClick={() => (typeof back === 'string' ? navigate(back) : navigate(-1))}
+            >
+              <ChevronLeftIcon className="size-5" />
+            </Button>
+          )}
+          <h1 className="flex-1 truncate text-xl font-semibold select-none md:text-2xl" {...longPress}>
+            {title}
+          </h1>
+          {action}
+        </div>
+        {subtitle && <div className="mt-2">{subtitle}</div>}
       </div>
-      {subtitle && <div className="mt-2">{subtitle}</div>}
     </header>
   )
 }
