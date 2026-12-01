@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { BellIcon, BellOffIcon, CalendarDaysIcon, ClockIcon, MapPinIcon } from 'lucide-react'
+import { BellIcon, BellOffIcon, CalendarDaysIcon, CalendarPlusIcon, ClockIcon, MapPinIcon } from 'lucide-react'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState } from '@/components/StateViews'
@@ -35,8 +35,9 @@ const CALENDAR_NAME: Record<CalendarChoice, string> = {
   device: 'phone calendar',
 }
 
-// T3 sheet 3: event summary, reminder toggle, Done. Owner: Saravjit.
-// Feedback #4: Done gives a clear confirmation.
+// T3 sheet 3: event summary, reminder toggle, Add to calendar. Owner: Saravjit.
+// Feedback #4: the button gives a clear confirmation. The button keeps the action's name, so it
+// says "Add to calendar" and the toast says "Added to your calendar" (copy rule: no "Done").
 export function AddToCalendar() {
   const { planId, plan } = usePlan()
   const joined = useIsJoined(planId)
@@ -163,7 +164,7 @@ export function AddToCalendar() {
 
         <div className="mt-auto space-y-2">
           <Button size="xl" onClick={handleDone}>
-            Done
+            <CalendarPlusIcon /> Add to calendar
           </Button>
           <p className="text-center text-xs text-muted-foreground">
             This is a prototype. Only the phone calendar option creates a real event file.
