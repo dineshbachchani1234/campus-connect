@@ -13,7 +13,7 @@ This repository is the **T4 high-fidelity prototype**, built as a runnable web a
 | **Team 12, UX Trio** | Dinesh Bachchani, Saravjit Singh, Furqan Abid         |
 | **Due**              | Thursday, December 4, 2026                            |
 
-> Best viewed on a phone. On a laptop, the app appears inside a phone-sized frame so every tester sees the same layout.
+> Works on any screen size. Phones get a bottom tab bar; tablets and laptops get a sidebar, and lists like Home and My Groups show plans in a grid.
 
 ---
 
@@ -163,7 +163,7 @@ Testing plan, scripts and notes go in [`docs/testing/`](docs/testing/).
 
 ```
 src/
-  app/              Router, AppShell (phone frame, bottom nav, toasts), auth guard
+  app/              Router, AppShell (responsive layout: bottom tabs on phones, sidebar on larger screens, toasts), auth guard
   components/       Shared components used across screens
     ui/             shadcn/ui primitives (button, dialog, sheet, input, switch...)
     PlanCard.tsx    Tappable plan in the feed (feedback 1)

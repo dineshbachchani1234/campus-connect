@@ -136,38 +136,40 @@ export function GroupChat() {
           </ol>
         )}
         {/* Scroll margin keeps the newest message clear of the composer (and the tab bar on phones) */}
-        <div ref={endRef} className="scroll-mb-36 sm:scroll-mb-20" />
+        <div ref={endRef} className="scroll-mb-36 md:scroll-mb-20" />
       </Screen>
 
-      {/* Composer stays above the tab bar. On phones the page scrolls, so offset by the nav height. */}
+      {/* Composer stays above the tab bar on phones (offset by its height). Larger screens have no tab bar. */}
       <form
         onSubmit={send}
-        className="sticky bottom-[calc(3.5rem+1px)] z-10 flex items-end gap-2 border-t bg-background px-4 py-3 sm:bottom-0"
+        className="sticky bottom-[calc(3.5rem+1px)] z-10 border-t bg-background px-4 py-3 md:bottom-0 md:px-8"
       >
-        <label htmlFor="chat-input" className="sr-only">
-          Message the group
-        </label>
-        <textarea
-          id="chat-input"
-          ref={inputRef}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={onKeyDown}
-          onFocus={() => setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), 300)}
-          placeholder="Message the group"
-          rows={1}
-          maxLength={MAX_LENGTH}
-          enterKeyHint="send"
-          autoComplete="off"
-          className={cn(
-            'field-sizing-content max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-input bg-transparent px-3 py-2.5',
-            'text-base outline-none placeholder:text-muted-foreground',
-            'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
-          )}
-        />
-        <Button type="submit" size="icon-lg" className="size-11 rounded-xl" disabled={!canSend} aria-label="Send">
-          <SendHorizontalIcon className="size-5" aria-hidden />
-        </Button>
+        <div className="mx-auto flex w-full max-w-[calc(var(--content-max)-4rem)] items-end gap-2">
+          <label htmlFor="chat-input" className="sr-only">
+            Message the group
+          </label>
+          <textarea
+            id="chat-input"
+            ref={inputRef}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={onKeyDown}
+            onFocus={() => setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), 300)}
+            placeholder="Message the group"
+            rows={1}
+            maxLength={MAX_LENGTH}
+            enterKeyHint="send"
+            autoComplete="off"
+            className={cn(
+              'field-sizing-content max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-input bg-transparent px-3 py-2.5',
+              'text-base outline-none placeholder:text-muted-foreground',
+              'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
+            )}
+          />
+          <Button type="submit" size="icon-lg" className="size-11 rounded-xl" disabled={!canSend} aria-label="Send">
+            <SendHorizontalIcon className="size-5" aria-hidden />
+          </Button>
+        </div>
       </form>
     </>
   )

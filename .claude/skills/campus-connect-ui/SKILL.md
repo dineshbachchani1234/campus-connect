@@ -11,7 +11,7 @@ Use this skill for any frontend change in this repo: a new screen, a restyle, a 
 
 - **Product:** Campus Connect helps commuter and off-campus Northeastern students join small, recurring plans (study group, lunch, gym) on the days they are actually on campus.
 - **People:** Maya, a schedule-bound commuter whose barrier is time, and Jordan, who is on campus but out of sync and whose barrier is energy and having no one to go with.
-- **Platform:** a mobile-first web app at 390px. It shows inside a phone frame on desktop. Apple's principles and foundations apply (accessibility, color, typography, layout, writing). iOS-only conventions apply only where a web equivalent exists.
+- **Platform:** a responsive, mobile-first web app. Under 768px it is a phone layout with a bottom tab bar. From 768px (Tailwind `md`) a sidebar replaces the tab bar and content is centered at `--content-max`, which `AppShell` sets per screen: 28rem before sign in, 42rem for forms and details, 72rem for Home and My Groups (a 2 column grid of cards). Write phone styles first, then add `md:` styles. Apple's principles and foundations apply (accessibility, color, typography, layout, writing). iOS-only conventions apply only where a web equivalent exists.
 - **Grade:** interaction design and changes tied to in-class feedback. There is no backend, so do not add one.
 
 ## Before you start
@@ -43,7 +43,7 @@ Defined in `src/styles/tokens.css`. Change a value there, never in a screen.
 - `--accent` / `--accent-foreground`, for a light teal surface on tappable chips
 - `--muted-foreground`, for secondary text
 - `--warning`, for facilitator and demo UI only
-- `--app-max-width` 420px, `--tap-target` 44px
+- `--content-max` (set by `AppShell` per screen, read by `Screen` and `ScreenHeader`), `--tap-target` 44px
 
 ## The in-class feedback each change should serve
 
@@ -73,7 +73,7 @@ Only verified Northeastern students appear. Never show a home address or exact l
 ## Before you open a PR
 
 - [ ] `npm run check` passes
-- [ ] Checked at 375px and 390px width and in the desktop frame
+- [ ] Checked at 375px, 768px and 1440px width, with no sideways scrolling
 - [ ] Tab through the screen: every control is reachable and shows the focus ring
 - [ ] Loading, empty and error states shown where they apply
 - [ ] Screenshot saved for the report if it addresses feedback 1 to 6

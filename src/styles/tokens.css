@@ -80,6 +80,7 @@
   --success: oklch(0.48 0.13 150);
   --success-foreground: oklch(0.98 0 0);
   --warning: oklch(0.75 0.15 75);
-  --app-max-width: 420px;
+  /* Content width on tablets and laptops is set per screen by AppShell as --content-max:
+     28rem before sign in, 42rem for forms and details, 72rem for Home and My Groups. */
   --tap-target: 44px;
 }

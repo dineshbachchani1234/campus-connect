@@ -36,8 +36,8 @@ export function Splash() {
   if (user) return <Navigate to="/home" replace />
 
   return (
-    <main className="flex flex-1 flex-col px-6 pt-14 pb-8">
-      <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-14 pb-8 md:justify-center md:pt-8">
+      <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center md:flex-none">
         <Illustration />
         <div className="space-y-2">
           <h1 className="text-3xl font-semibold tracking-tight select-none" {...longPress}>

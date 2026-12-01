@@ -131,7 +131,7 @@ export function DemoPanel() {
           type="button"
           onClick={() => setPanelOpen(true)}
           aria-label="Open demo panel"
-          className="fixed bottom-20 left-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-warning bg-warning/90 px-3 py-1.5 text-xs font-semibold text-foreground shadow-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="fixed bottom-20 left-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-warning bg-warning/90 px-3 py-1.5 text-xs font-semibold text-foreground shadow-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:right-4 md:bottom-4 md:left-auto"
           data-demo-panel
         >
           <FlaskConicalIcon className="size-3.5" aria-hidden />

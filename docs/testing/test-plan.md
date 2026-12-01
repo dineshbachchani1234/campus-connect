@@ -39,7 +39,7 @@ If only two of us can make a session, the facilitator also takes notes and the r
 
 ## Setup
 
-**Device.** Use a phone if the participant has one, otherwise a laptop (the app shows in a phone frame). Write down which one in `participants.md`.
+**Device.** Use a phone if the participant has one, otherwise a laptop (the layout adapts: a sidebar instead of the bottom tabs). Write down which one in `participants.md`.
 
 **Link.** https://campus-connect-ux-trio.vercel.app/?demo=1
 

@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { useIsDesktop } from '@/hooks/useMediaQuery'
 import { ACTIVITY_LABEL, DAY_NAME, describeFilters, matchesFilters, TIME_WINDOW_LABEL } from '@/lib/plans'
 import { ACTIVITIES, DAYS, TIME_WINDOWS, type Filters } from '@/lib/types'
 import { useAppStore } from '@/store/useAppStore'
@@ -132,9 +133,14 @@ function FilterForm({ onDone }: { onDone: () => void }) {
 }
 
 export function FilterSheet({ open, onOpenChange }: Props) {
+  // Bottom sheet on phones, side panel on larger screens (Apple HIG sheets: fit the size of the screen)
+  const isDesktop = useIsDesktop()
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="mx-auto max-h-[90dvh] max-w-(--app-max-width) rounded-t-2xl">
+      <SheetContent
+        side={isDesktop ? 'right' : 'bottom'}
+        className={isDesktop ? 'overflow-y-auto sm:max-w-md' : 'max-h-[90dvh] rounded-t-2xl'}
+      >
         <SheetHeader>
           <SheetTitle>Filter plans</SheetTitle>
           <SheetDescription>Only see plans that fit when you are on campus.</SheetDescription>

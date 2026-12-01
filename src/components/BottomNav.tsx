@@ -1,19 +1,13 @@
 import { NavLink } from 'react-router'
-import { HomeIcon, UsersIcon, UserIcon } from 'lucide-react'
+import { NAV_TABS } from '@/components/NavTabs'
 import { cn } from '@/lib/utils'
 
-const TABS = [
-  { to: '/home', label: 'Home', icon: HomeIcon },
-  { to: '/groups', label: 'Groups', icon: UsersIcon },
-  { to: '/profile', label: 'Profile', icon: UserIcon },
-]
-
-/** Bottom tab bar shown on every signed-in screen */
+/** Bottom tab bar on phones. Tablets and laptops get the SideNav instead. */
 export function BottomNav() {
   return (
-    <nav aria-label="Main" className="sticky bottom-0 z-10 border-t bg-background/95 backdrop-blur">
+    <nav aria-label="Main" className="sticky bottom-0 z-10 border-t bg-background/95 backdrop-blur md:hidden">
       <ul className="grid grid-cols-3">
-        {TABS.map(({ to, label, icon: Icon }) => (
+        {NAV_TABS.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink
               to={to}

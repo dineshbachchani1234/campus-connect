@@ -36,13 +36,13 @@ export function MyGroups() {
         subtitle={<p className="text-sm text-muted-foreground">The plans you meet every week.</p>}
       />
       <Screen className="gap-6 pb-8">
-        <div className="space-y-2">
-          <Button size="xl" asChild>
+        <div className="space-y-2 md:flex md:items-center md:gap-4 md:space-y-0">
+          <Button size="xl" asChild className="md:w-fit md:shrink-0 md:px-6">
             <Link to="/create">
               <PlusIcon aria-hidden /> Create a plan
             </Link>
           </Button>
-          <p className="text-center text-sm text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground md:text-left">
             Every group starts as a plan. After it meets, you can make it weekly.
           </p>
         </div>
@@ -52,7 +52,7 @@ export function MyGroups() {
             <h2 id="ready-heading" className="text-sm font-semibold text-muted-foreground">
               Ready to make weekly
             </h2>
-            <ul className="grid gap-3">
+            <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {readyToRepeat.map((p) => (
                 <li key={p.id} className="grid gap-3 rounded-xl border border-dashed p-4">
                   <div>
@@ -86,7 +86,7 @@ export function MyGroups() {
               }
             />
           ) : (
-            <ul className="grid gap-3">
+            <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {[...groups].reverse().map((g) => (
                 <li key={g.id} ref={g.id === newGroupId ? newRef : undefined}>
                   <GroupCard group={g} isNew={g.id === newGroupId} />
