@@ -221,16 +221,25 @@ export function PlanDetails() {
                   </p>
                 </div>
               </div>
-              <Button asChild size="xl">
-                <Link to={`/chat/${plan.id}`}>
-                  <MessageCircleIcon aria-hidden /> Message the group
-                </Link>
-              </Button>
-              <Button asChild size="xl" variant="outline">
-                <Link to={`/plans/${plan.id}/calendar`}>
-                  <CalendarPlusIcon aria-hidden /> Add to calendar
-                </Link>
-              </Button>
+              {/* Feedback #6: same order, emphasis and helper lines as the You're in screen */}
+              <div className="space-y-5 pt-2">
+                <div className="space-y-2">
+                  <Button asChild size="xl">
+                    <Link to={`/plans/${plan.id}/calendar`}>
+                      <CalendarPlusIcon aria-hidden /> Add to calendar
+                    </Link>
+                  </Button>
+                  <p className="text-center text-sm text-muted-foreground">Save it to your calendar with a reminder.</p>
+                </div>
+                <div className="space-y-2">
+                  <Button asChild size="xl" variant="outline">
+                    <Link to={`/chat/${plan.id}`}>
+                      <MessageCircleIcon aria-hidden /> Message the group
+                    </Link>
+                  </Button>
+                  <p className="text-center text-sm text-muted-foreground">Say hi or ask where to find everyone.</p>
+                </div>
+              </div>
               {!isHost && (
                 <Button
                   variant="ghost"
