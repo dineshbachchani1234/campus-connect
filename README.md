@@ -32,7 +32,7 @@ This repository is the **T4 high-fidelity prototype**, built as a runnable web a
 11. [How the data works](#how-the-data-works)
 12. [Team workflow](#team-workflow)
 13. [Deployment](#deployment)
-14. [Course context and AI use](#course-context-and-ai-use)
+14. [Course context](#course-context)
 
 ---
 
@@ -232,8 +232,6 @@ Production URL: https://campus-connect-ux-trio.vercel.app (hosted on Dinesh's pe
 
 To deploy by hand: `npx vercel` (preview) or `npx vercel --prod` (live).
 
-## Course context and AI use
+## Course context
 
 This is the T4 High Fidelity Prototyping deliverable for CS 5340 at Northeastern, building on our I2 qualitative research (six interviews), T2 affinity diagram, personas and task analysis, the T3 paper prototype, and in-class low fidelity testing. Course documents, interview transcripts and reports are kept out of this public repository to protect participants' privacy.
-
-**AI use disclosure.** We used Claude (Anthropic) as a coding assistant to set up the project, scaffold components and draft documentation. The research, design decisions, testing and the report are our own work, and every change was reviewed by a team member.

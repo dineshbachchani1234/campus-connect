@@ -10,7 +10,17 @@ Dinesh Bachchani, Saravjit Singh, Furqan Abid
 | Source code        | https://github.com/dineshbachchani1234/campus-connect |
 | Session recordings | `[TO FILL: shared drive link, viewable by the TAs]`   |
 
-> **How to use this draft.** Everything outside the `[TO FILL]` markers is written from what is already built and logged in the repo. The testing sections (4 and 5, and 3.8) wait for our sessions. Before we export to PDF: fill every marker, delete this note, check every link from a logged out browser, and keep it black and white with no em dashes.
+**Where each part of the assignment is**
+
+| Assignment part                               | Section                                                    |
+| --------------------------------------------- | ---------------------------------------------------------- |
+| Part 1: Review feedback from in-class testing | 3.0 (summary of the issues) and 3.1 to 3.7 (each change)   |
+| Part 2: Update tasks                          | 4                                                          |
+| Part 3: High fidelity prototype               | 2, with 2.5 on components, variables, logic and edge cases |
+| User testing process and protocol             | 5, with the full script in Appendix A                      |
+| Findings and changes from testing             | 6 and 3.8                                                  |
+
+> **How to use this draft.** Everything outside the `[TO FILL]` markers is written from what is already built and logged in the repo. The testing sections (5 and 6, and 3.8) wait for our sessions. Before we export to PDF: fill every marker, delete this note, check every link from a logged out browser, and keep it black and white with no em dashes.
 
 ---
 
@@ -74,13 +84,74 @@ Screens after sign in need an account. Any name, any email ending in @northeaste
 Two things exist only to make our sessions fair and measurable. Participants never see them.
 
 - **A facilitator panel** (open the link with `?demo=1`, then long press any screen title or press Shift+D). It resets the app so every participant starts from the same sample data, starts and ends each task, and has an "End this meetup now" button. Task 2 needs a meetup to have just ended, and we cannot make a participant wait an hour, so the facilitator triggers the prompt at the right moment.
-- **A session log** that records time on task, taps and the outcome of each task, and downloads as a file after each session. This gives us real numbers for section 5 instead of estimates.
+- **A session log** that records time on task, taps and the outcome of each task, and downloads as a file after each session. This gives us real numbers for section 6 instead of estimates.
+
+### 2.5 How the prototype meets the prototype requirements
+
+The assignment asks for a prototype that responds to every critical input, uses branching, variables and conditionals, builds reusable parts as components, and covers error states and edge cases. In a web app each of these is a real part of the code, and each can be changed one detail at a time.
+
+**Reusable components.** Every repeated part of the interface is built once and reused, the same way a Figma component is. A change to the component changes every screen that uses it.
+
+| Component                                 | Used on                                                               |
+| ----------------------------------------- | --------------------------------------------------------------------- |
+| Plan card                                 | Home, in every day group                                              |
+| Group card                                | My Groups                                                             |
+| Form field (label, hint, error under it)  | Sign up, Log in, Create a plan, Profile                               |
+| Password field with show and hide         | Sign up, Log in                                                       |
+| Screen header with back button            | Every screen after sign in                                            |
+| Empty, error and loading states           | Home, My Groups, Group chat, Plan details                             |
+| Avatar stack and Verified badge           | Plan card, Plan details, Group card                                   |
+| Bottom tabs (phone) and sidebar (laptop)  | Every screen after sign in, from one shared list of sections          |
+| Buttons, chips, dialogs, panels, switches | Every screen, with default, hover, focus, disabled and loading states |
+
+**Variables.** The app keeps a small set of values that every screen reads and changes, like variables in a Figma prototype. They are saved in the browser, so they survive a refresh.
+
+| Variable                         | Changed by                      | Read by                                                   |
+| -------------------------------- | ------------------------------- | --------------------------------------------------------- |
+| Signed in student and profile    | Sign up, Log in, Profile        | Home filter, "share your class" on Plan details, sign out |
+| Campus days and hours            | Profile, Filter                 | Which plans Home shows, which days Create a plan marks    |
+| Plans you joined                 | Join, Leave                     | "You're going" badge, Join or chat buttons, spots left    |
+| Plans                            | Create a plan, End meetup       | Home, Plan details, Plan posted                           |
+| Weekly groups and their reminder | Make it weekly, reminder switch | My Groups                                                 |
+| Messages                         | Group chat                      | Group chat                                                |
+
+**Conditionals and branching.** What a screen shows depends on those variables, and the same tap can lead to different places:
+
+- **Join a plan:** if you have not joined and there is a spot, you join and go to You're in. If you already joined, the button is replaced by chat and calendar links, and a repeated join says "You're already in this plan". If the plan is full, the button is disabled and offers "Create your own plan".
+- **Home:** shows only plans on your campus days and hours. If no plan matches, an empty state offers to change the filter or create a plan. If loading fails, an error state offers Try again.
+- **Filter:** the apply button counts matching plans live ("Show 4 plans") and is disabled when nothing matches.
+- **Sign up, Log in, Create a plan:** each field checks its value and shows how to fix it right under the field. The form only moves on when every field is valid.
+- **After a meetup:** "Yes, make it weekly" creates the group and goes to My Groups; "Not now" closes the prompt. If the group already exists, it is not made twice.
+- **Plan posted:** if your filters would hide the new plan from Home, the screen says so.
+- **Leave plan** asks you to confirm first. **Removing a class** on Profile offers Undo.
+
+**Error states and edge cases** the prototype shows: invalid email or short password, empty required fields, a plan you already joined, a full plan, no plans matching the filter, a failed data load with Try again, an empty group chat, a link to a page that does not exist, and a meetup that has already been made weekly.
+
+| Full plan on Home                                                                      | Full plan details                                                                        |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![Full badge on a plan card](../screenshots/before-after/edge-case-full-plan-card.png) | ![This plan is full button](../screenshots/before-after/edge-case-full-plan-details.png) |
+
+**Changing the design one detail at a time.** Colors, corner radius and spacing live in one tokens file, so a single value changes the whole app. Each design change in this report went through its own pull request with a preview link, and the source code is public, so anyone with the link can read or reuse every part.
 
 ## 3. Design evolution based on feedback
 
 We tested the paper prototype in class with four testers from four other teams. They ran into six problems and suggested one idea. For each, this section shows what happened on paper, what we changed, and why. Every change links to the pull request where it was made, so the history of each decision is public. Screenshots are in `docs/screenshots/before-after/`, and the running log is `docs/design-evolution.md`.
 
 Beyond the six items, we also reviewed every screen against Apple's Human Interface Guidelines for accessibility, layout and writing (section 3.7), and made the layout adapt to any screen size.
+
+### 3.0 Summary of the in-class feedback
+
+We went through the tester feedback sheets, our observation notes from each session and the debrief conversations, and grouped what we saw into the issues below. We rated each one by how much it got in the way of finishing a task, from 0 (not a problem) to 4 (stops the task). All six are about interaction, not looks: missing information, missing states, and actions that were hard to find or tell apart.
+
+| #   | Issue                                                 | Where                                            | Effect on the tasks                                                              | Severity | Section |
+| --- | ----------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------- | -------- | ------- |
+| 1   | Plans looked like plain text, not things to tap       | Home                                             | Testers hesitated at the first step of Task 1                                    | 3        | 3.1     |
+| 2   | No way to see where to type                           | Sign up, Log in, Create a plan                   | Testers did not know how to enter their details, which blocks sign up and Task 3 | 3        | 3.2     |
+| 3   | No "already joined" state                             | Plan details                                     | A tester could join the same plan twice, so Task 1 could end in a wrong state    | 3        | 3.3     |
+| 4   | Actions gave no feedback                              | Join, Post plan, Add to calendar, Make it weekly | Testers were unsure whether Task 1, 2 or 3 had worked                            | 3        | 3.4     |
+| 5   | Create a plan was hard to find                        | Home                                             | Testers did not find the start of Task 3                                         | 3        | 3.5     |
+| 6   | Add to calendar and Message the group looked the same | You're in                                        | Testers paused at the end of Task 1, unsure which to pick                        | 2        | 3.6     |
+| 7   | Idea: a small incentive (coffee or pizza) to attend   | Whole app                                        | Not a usability problem, a suggestion to make a first meetup more likely         | n/a      | 7       |
 
 ### 3.1 Plans did not stand out (feedback 1)
 
@@ -106,13 +177,11 @@ Also: `feedback-1-after-card-hover.png`, `feedback-1-after-card-focus.png`, `fee
 
 **Why.** Apple's guidelines on entering data: offer choices instead of typing when you can, validate as people go, and explain errors in plain words. Principle 5: the Northeastern email check is how we keep the app to verified students.
 
-| Before                                                                           | After                                                                                                   |
+| Before (paper, T3 sheet 1)                                                       | After                                                                                                   |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| ![Sign up placeholder](../screenshots/before-after/feedback-2-before-signup.png) | ![Sign up with an error under the field](../screenshots/before-after/feedback-2-after-signup-error.png) |
+| ![Paper sign up](../screenshots/before-after/feedback-2-before-signup-paper.png) | ![Sign up with an error under the field](../screenshots/before-after/feedback-2-after-signup-error.png) |
 
 Also: `feedback-2-after-signup-valid.png`, `feedback-2-after-login.png`, `feedback-2-after-create-plan-errors.png`, `feedback-2-after-create-plan-chips.png`, `feedback-2-after-group-chat.png`.
-
-`[TO FILL: replace the "before" with a photo of paper sheet 1 (Sign up) if we want paper next to web, as in 3.1.]`
 
 **Where:** issues #5, #6, #7, pull requests #19, #29, #30.
 
@@ -124,7 +193,9 @@ Also: `feedback-2-after-signup-valid.png`, `feedback-2-after-login.png`, `feedba
 
 **Why.** Apple's guidelines on feedback: show the current state of things, and prevent errors instead of reporting them afterwards. Principle 4: the joined state leads straight to the next step (chat, calendar).
 
-![Plan details when you have joined](../screenshots/before-after/feedback-3-after-plan-details-joined.png)
+| Before (paper, T3 sheet 2)                                                                               | After                                                                                                      |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![Paper plan details, always Join](../screenshots/before-after/feedback-3-before-plan-details-paper.png) | ![Plan details when you have joined](../screenshots/before-after/feedback-3-after-plan-details-joined.png) |
 
 **Where:** issue #2, pull request #16.
 
@@ -136,11 +207,15 @@ Also: `feedback-2-after-signup-valid.png`, `feedback-2-after-login.png`, `feedba
 
 **Why.** Apple's guidelines on feedback and writing: confirm what happened in the interface itself, and keep an action's name consistent from button to confirmation.
 
+| Before (paper, T3 sheet 3): "Done", no confirmation                                               | After: the result is confirmed                                                                            |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| ![Paper Add to calendar](../screenshots/before-after/feedback-4-before-add-to-calendar-paper.png) | ![Added to your calendar message](../screenshots/before-after/feedback-4-after-add-to-calendar-toast.png) |
+
 | Prompt after a meetup                                                                           | Result                                                                                                 |
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | ![Make this weekly prompt](../screenshots/before-after/feedback-4-after-make-weekly-prompt.png) | ![My Groups with the new group](../screenshots/before-after/feedback-4-after-my-groups-just-added.png) |
 
-Also: `feedback-4-after-plan-posted.png`, `feedback-4-after-add-to-calendar-toast.png`, `feedback-4-after-filter-live-count.png`, `feedback-4-after-my-groups-reminder-toast.png`.
+Also: `feedback-4-after-plan-posted.png`, `feedback-4-after-filter-live-count.png`, `feedback-4-after-my-groups-reminder-toast.png`.
 
 **Where:** issues #4, #7, #8, #9, #13, pull requests #18, #23, #27, #28, #30, #35.
 
@@ -168,9 +243,9 @@ Also: `feedback-5-after-empty-state-create.png`, `feedback-5-after-my-groups-cre
 
 **Why.** Apple's guidelines on buttons: give one action the prominent style, and keep the same action looking the same across screens.
 
-| Before                                                                                   | After                                                                                  |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| ![You're in before](../screenshots/before-after/feedback-6-before-join-confirmation.png) | ![You're in after](../screenshots/before-after/feedback-6-after-join-confirmation.png) |
+| Before (paper, T3 sheet 2)                                                                    | After                                                                                  |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| ![Paper You're in](../screenshots/before-after/feedback-6-before-join-confirmation-paper.png) | ![You're in after](../screenshots/before-after/feedback-6-after-join-confirmation.png) |
 
 **Where:** issue #3, pull requests #17, #32.
 
@@ -195,9 +270,41 @@ Pull request #26.
 
 `[TO FILL after sessions. For each problem we fixed: what the participant did (P number, quote), what we changed, before and after screenshots, and the pull request. Copy from "From high fidelity testing" in docs/design-evolution.md. If we did not change something, say why.]`
 
-## 4. High fidelity testing process
+## 4. Updates to our tasks
 
-### 4.1 Participants
+Our two core tasks stayed the same, because in-class testing showed that testers understood the goals and could reach the end of both on paper. What changed is how each task works in the design, how we describe it to participants, and one task we promoted.
+
+### 4.1 Task 1: Find and join a plan that fits your schedule
+
+**Design.** The flow now has an explicit start state and an explicit end state. The feed opens already filtered to your campus days and daytime hours, and a button at the top says so ("My days: Tue, Wed · Daytime") and opens the filter. Plan cards are clearly tappable (feedback 1). A plan you already joined says "You're going" and cannot be joined twice (feedback 3), and a full plan says so before you try. Joining ends on You're in with one clear next step, Add to calendar, and a secondary Message the group (feedbacks 4 and 6).
+
+**Description.** On paper we said "only comes to campus on Tuesdays and Wednesdays". We added "during the day", because the feed also filters by hours, and without it a participant could pick the 6:30 PM run and still be counted as wrong. Success is now defined on the screen itself: reaching You're in for a Tuesday or Wednesday daytime plan they had not joined before. The best path (three taps) is written down so we can compare taps.
+
+### 4.2 Task 2: Turn a one-time meetup into a weekly group
+
+**Design.** The "Make this a weekly plan?" prompt now names the plan and the people you met, says what will happen (the same day and time every week, with a reminder), and offers "Not now". Saying yes confirms with a message, takes you to My Groups, and highlights the new group as "Just added" with its next session and the reminder switch on (feedback 4). If you said "Not now", the prompt says you can still make it weekly later from My Groups, and My Groups offers it again.
+
+**Description.** On paper the scenario said "Imagine you just went to that study session". In the web app the participant chooses which plan to join in Task 1, so it may not be the study session. The scenario now says "Imagine it is now after that plan", which works for any plan. A real meetup cannot end during a 25 minute session, so the facilitator triggers the end of the meetup from a hidden panel when the participant looks for a way to repeat it. This is written into the protocol so every session handles it the same way.
+
+### 4.3 Task 3: Create your own plan (promoted from optional)
+
+On paper, Create a plan was an optional third task "if time allows". In-class testers could not find it (feedback 5), so we made it a full task with its own success measure, so we can check whether the new placement works. The form now uses real fields with errors under each one and tap-to-pick chips (feedback 2), and ends on Plan posted, which says where the plan will appear (feedback 4).
+
+### 4.4 New warm up: sign up
+
+Feedback 2 was mostly about sign up, which was not one of our tasks. We added a short, untimed sign up at the start of each session so we can watch people type into the real fields, without mixing it into the task numbers.
+
+| Task              | On paper (T3)                                                      | In the high fidelity test (T4)                                                                     |
+| ----------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Warm up           | none                                                               | Sign up with any name and an @northeastern.edu email (not timed)                                   |
+| 1. Find and join  | "Tuesdays and Wednesdays"; success: opens a fitting plan and joins | "Tuesdays and Wednesdays, during the day"; success: You're in for a fitting plan; best path 3 taps |
+| 2. Make it weekly | "after that study session"; wizard swaps in the prompt             | "after that plan"; facilitator ends the meetup from the panel; success: group found in My Groups   |
+| 3. Create a plan  | optional, if time allows                                           | a full task with its own success measure (Plan posted)                                             |
+| Measures          | notes only                                                         | outcome, time on task, taps, wrong turns, ease from 1 to 7                                         |
+
+## 5. High fidelity testing process
+
+### 5.1 Participants
 
 `[TO FILL from docs/testing/participants.md: how many (3 to 5), how we recruited them, and a short table of program and year, commuter or off campus, commute, campus days, similar apps used, device. No names.]`
 
@@ -207,13 +314,13 @@ Pull request #26.
 | P2  |                  |                        |         |             |        |
 | P3  |                  |                        |         |             |        |
 
-### 4.2 Setup and context
+### 5.2 Setup and context
 
 Each session took about 25 minutes, on the participant's phone where possible and otherwise on a laptop, using the live link. `[TO FILL: dates, where (for example Snell Library, in person or over Zoom).]` Before each participant, the facilitator reset the app so everyone started from the same sample data, including one plan already joined.
 
 Three roles rotated so each of us facilitated at least once: a facilitator who read the script and ran the demo panel, a note taker, and an observer who wrote down quotes and counted wrong turns. We recorded the screen and voice only after the participant agreed, and the recordings are in our team drive, not in the public repository.
 
-### 4.3 Tasks
+### 5.3 Tasks
 
 After a short sign up warm up, each participant did three tasks:
 
@@ -221,13 +328,13 @@ After a short sign up warm up, each participant did three tasks:
 2. "Imagine it is now after that plan. You went, and you really enjoyed it. Set it up so it happens every week. Then show me where you would find your regular groups later." Success: tapping Yes, make it weekly, then finding the group on the Groups tab.
 3. "Say nothing fits your schedule this week. Make your own small plan for a time you are on campus." Success: reaching the Plan posted screen.
 
-### 4.4 What we measured
+### 5.4 What we measured
 
-For each task: the outcome (success, needed help, or gave up), time on task and taps from the session log, wrong turns counted by the observer, and an ease rating from 1 (very hard) to 7 (very easy). We also noted hesitations and quotes, and checked each of the six in-class changes against a success behavior written down in advance (for example, "taps a plan card right away" for feedback 1). The full script is in `docs/testing/test-plan.md`.
+For each task: the outcome (success, needed help, or gave up), time on task and taps from the session log, wrong turns counted by the observer, and an ease rating from 1 (very hard) to 7 (very easy). We also noted hesitations and quotes, and checked each of the six in-class changes against a success behavior written down in advance (for example, "taps a plan card right away" for feedback 1). The full script is in Appendix A and in `docs/testing/test-plan.md`.
 
-## 5. Findings
+## 6. Findings
 
-### 5.1 Results by task
+### 6.1 Results by task
 
 `[TO FILL from docs/testing/analysis.md.]`
 
@@ -237,7 +344,7 @@ For each task: the outcome (success, needed help, or gave up), time on task and 
 | 2. Make it weekly       |         |             |         |              |                     |                       |
 | 3. Create a plan        |         |             |         |              |                     |                       |
 
-### 5.2 Did the in-class changes work?
+### 6.2 Did the in-class changes work?
 
 `[TO FILL: for each of feedback 1 to 6, how many participants showed the success behavior, with one piece of evidence (session and quote).]`
 
@@ -250,19 +357,19 @@ For each task: the outcome (success, needed help, or gave up), time on task and 
 | 5   | Prominent Create a plan                        | _ of _     |          |
 | 6   | Separate Add to calendar and Message the group | _ of _     |          |
 
-### 5.3 Problems found
+### 6.3 Problems found
 
 `[TO FILL: each problem once, the screen, which sessions it appeared in, a severity from 0 (not a problem) to 4 (blocker), and what we did about it.]`
 
-### 5.4 Patterns
+### 6.4 Patterns
 
 `[TO FILL: two or three short paragraphs. What worked well, what confused people, anything that surprised us, and what participants said about whether they would use it on their campus days.]`
 
-### 5.5 Limits of this test
+### 6.5 Limits of this test
 
 `[TO FILL and adjust.]` A small number of participants; classmates rather than a random sample of commuters; Task 2 simulated the end of a meetup with the facilitator panel; the sample data is fixed, so no participant saw a feed with real strangers' plans; and some sessions ran on a laptop rather than a phone.
 
-## 6. Future work
+## 7. Future work
 
 - **A small incentive to attend.** In-class testers suggested a few dollars toward coffee or pizza for a group's first meetup (feedback 7). It fits principle 3 (meet around a real activity) and could lower the barrier for a first meeting, but it needs a sponsor and rules against misuse, so we left it out of the prototype.
 - **Real accounts and verification.** Sign up checks the email format only. A real version would verify through Northeastern's login.
@@ -271,8 +378,26 @@ For each task: the outcome (success, needed help, or gave up), time on task and 
 - **Safety tools.** Reporting and blocking, and hiding your profile from people outside your classes.
 - `[TO FILL: anything from testing we did not have time to fix.]`
 
-## 7. AI use disclosure
+## Appendix A: Test protocol
 
-We used Claude (Anthropic) as a coding assistant to set up the project, build and refine components, review screens against Apple's guidelines, and draft documentation, including a first draft of this report's structure and its description of the built prototype. The research, the design decisions and their reasons, the user testing and its analysis are our own work. Every change went through a pull request that a teammate could review, and we checked and edited this report ourselves.
+**Before each participant.** Open the link with `?demo=1`, open the facilitator panel, reset all app data (everyone starts from the same sample data, with Coffee break at ISEC already joined), type the participant ID (P1 to P5), and close the panel. Start recording only after consent.
 
-`[TO FILL: adjust to match how each of us actually used AI.]`
+**Welcome and consent (read out loud).** "Thanks for helping us. We are a team in CS 5340 designing an app that helps commuter and off-campus students meet people on the days they are on campus. We are testing the app, not you. There are no wrong answers, and if something is confusing, that is exactly what we need to find out. Please think out loud as you go. This is a prototype; nothing you type leaves this browser. Is it OK if we record the screen and your voice? We only use it for our class report, keep it in a private team folder, and will not use your name. You can stop at any time."
+
+**Background questions.** Program and year; how you get to campus and how long it takes; which days you are usually on campus; any app you have used to meet people or find things to do on campus.
+
+**Warm up (not timed).** "Imagine you just downloaded this app. Go ahead and sign up. You can use any made-up name and any email that ends in @northeastern.edu."
+
+**Task 1.** "You only come to campus on Tuesdays and Wednesdays, during the day. Find something on one of your campus days that you could join, and join it." Afterwards: "What would each of these two buttons do?" (feedback 6).
+
+**Task 2.** "Imagine it is now after that plan. You went, and you really enjoyed it. Set it up so it happens every week. Then show me where you would find your regular groups later." When the participant looks for a way to repeat it, or after about 20 seconds, the facilitator ends the meetup from the panel.
+
+**Task 3.** "Say nothing fits your schedule this week. Make your own small plan for a time you are on campus."
+
+**After each task.** "On a scale of 1 to 7, where 1 is very hard and 7 is very easy, how easy was that task?" If 4 or lower: "What made it hard?" The facilitator only ever answers questions with "What would you try?". A task stops at 5 minutes.
+
+**Outcomes.** Success: reached the success screen alone. Needed help: reached it only after a hint. Gave up: stopped, said they could not, or hit 5 minutes.
+
+**Wrap up.** What was the most confusing part? What did you like most? Would you use something like this on your campus days, and why? Is there anything you expected to do but could not?
+
+**After each participant.** Download the session log (time, taps and outcome per task) and save it and the recording to the team drive, never to the public repository.
