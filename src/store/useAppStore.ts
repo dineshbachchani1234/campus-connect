@@ -181,9 +181,9 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'campus-connect-v1',
-      // Version 2 replaced the sample students with our team's names. Older saved data points at
-      // people who no longer exist, so start fresh (signed out, sample data) instead of migrating it.
-      version: 2,
+      // Version 2 replaced the sample students with our team's names, and version 3 added a full plan.
+      // Older saved data would miss these, so start fresh (signed out, sample data) instead of migrating it.
+      version: 3,
       migrate: () => ({ user: null, ...freshData() }) as unknown as AppState,
     },
   ),
