@@ -1,11 +1,6 @@
----
-name: campus-connect-ui
-description: Team UI rules for the Campus Connect CS 5340 prototype. Load before building, restyling or reviewing any screen or component in this repo (React, Tailwind, shadcn/ui). Covers our tokens, components, accessibility floor, the in-class feedback items each screen must address, copy rules, and how to log design changes for the T4 report. Pairs with the apple-design skill.
----
+# Design guidelines
 
-# Campus Connect UI
-
-Use this skill for any frontend change in this repo: a new screen, a restyle, a component, or a review of a screenshot. It holds our team's decisions. For the underlying guideline text, also load the `apple-design` skill (Apple Human Interface Guidelines). If `apple-design` is missing, tell the user to run `npm run setup:skills` and start a new session.
+Our team's UI rules for Campus Connect. Follow them for any frontend change: a new screen, a restyle, a component, or a review of a screenshot. They build on [Apple's Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines), which we use for the reasoning and citations behind each rule.
 
 ## Who and what
 
@@ -17,7 +12,7 @@ Use this skill for any frontend change in this repo: a new screen, a restyle, a 
 ## Before you start
 
 1. Read the screen's GitHub issue ("Done when" checklist) and its row in the README screens table.
-2. Load `apple-design` and open the guideline pages for what is on screen (forms: `entering-data`, `text-fields`; sheets: `sheets`; lists and cards: `lists-and-tables`; empty or error states: `feedback`, `writing`).
+2. Read the Apple guideline pages for what is on screen (forms: Entering data, Text fields; sheets: Sheets; lists and cards: Lists and tables; empty or error states: Feedback, Writing).
 3. Reuse before you build: `src/components/` (PlanCard, GroupCard, FormField, ScreenHeader, Screen, StateViews, AvatarStack, VerifiedBadge) and `src/components/ui/` (shadcn). Add new shadcn parts with `npx shadcn@latest add <name>`.
 
 ## Hard rules (a PR fails review without these)
@@ -81,4 +76,4 @@ Only verified Northeastern students appear. Never show a home address or exact l
 
 ## Reviewing a screen
 
-Run the `apple-design` review process (five lenses: accessibility, conventions, craft, interaction, writing), then check the hard rules table above. Measure contrast and sizes in the browser rather than guessing, and cite the guideline file for each finding.
+Look at the screen through five lenses, in this order: accessibility, platform conventions, visual craft, interaction, and writing. Then check the hard rules table above. Measure contrast and sizes in the browser rather than guessing, and name the Apple guideline page behind each finding.
