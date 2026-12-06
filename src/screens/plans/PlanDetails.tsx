@@ -304,7 +304,7 @@ export function PlanDetails() {
                   Join this plan
                 </Button>
                 <p className="text-center text-xs text-muted-foreground">
-                  Only verified Northeastern students can see and join plans.
+                  Only verified Northeastern students can see and join plans. You can leave any time.
                 </p>
               </>
             )}

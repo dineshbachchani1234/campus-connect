@@ -48,7 +48,7 @@ Adding `?demo=1` turns on the demo panel and the session log for this tab. Parti
 **Before each participant**
 
 1. Open the demo panel: long press any screen title, or press Shift+D on a laptop.
-2. Tap **Reset all app data**, then tap it again to confirm. Everyone starts with the same sample data, including Coffee break at ISEC already joined.
+2. Tap **Reset all app data**, then tap it again to confirm. Everyone starts with the same sample data. A new account starts with nothing joined (the demo log in as Dinesh has Coffee break at ISEC already joined).
 3. Type the participant ID (P1 to P5) into **Participant ID**.
 4. Close the panel and go to the start screen.
 5. Start the screen and audio recording, after they agree to it (see the script).
@@ -105,6 +105,8 @@ Ask these and write the answers in `participants.md`.
 
 > Imagine you just downloaded this app. Go ahead and sign up. You can use any made-up name and any email that ends in @northeastern.edu.
 
+After Create account, the app asks "When are you on campus?". If they ask what to pick, say: "Pick what is true for you." For Task 1 to read naturally, Tuesday and Wednesday daytime is what the scenario assumes.
+
 This checks feedback 2 (real inputs). It is not one of the three tasks, so do not start a task in the demo panel. If they get stuck for more than a minute, open the demo panel and use **Skip sign up (log in as Dinesh)**.
 
 ### Task 1: Find and join a plan
@@ -115,12 +117,12 @@ In the demo panel, start **Task 1** right before you read it.
 
 **Success:** they reach the **You're in!** screen for a Tuesday or Wednesday daytime plan they had not joined before.
 
-**Best path (3 taps):** a plan card on Home, then **Join this plan**, then the You're in screen.
+**Best path (2 taps):** a plan card on Home, then **Join this plan**, which opens the You're in screen.
 
 **Watch for:**
 
 - Do they see that the feed is already filtered to their days? Do they open the filter?
-- If they open Coffee break at ISEC (already joined), do they understand they are already going? (feedback 3)
+- After joining, if they open the same plan again, do they understand they are already going? (feedback 3)
 - Do they tap the card right away, or look for a button? (feedback 1)
 
 After they finish, ask the **ease question** (see below), then mark the outcome in the demo panel.
@@ -131,7 +133,7 @@ In the demo panel, start **Task 2**.
 
 > Imagine it is now after that plan. You went, and you really enjoyed it. Set it up so it happens every week. Then show me where you would find your regular groups later.
 
-When they say they would look for a way to repeat it, or after about 20 seconds of looking, open the demo panel, pick the plan they joined in Task 1, and tap **End this meetup now**. That shows the **Make this a weekly plan?** prompt, as if the meetup just ended.
+When they say they would look for a way to repeat it, or after about 20 seconds of looking, open the demo panel, pick the plan they joined in Task 1, and tap **End this meetup now**. That shows the **Make this a weekly group?** prompt, as if the meetup just ended.
 
 **Success:** they tap **Yes, make it weekly**, then find the group on the **Groups** tab.
 

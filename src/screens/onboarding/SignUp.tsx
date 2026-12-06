@@ -54,7 +54,7 @@ export function SignUp() {
               className={fieldInputClass}
               autoComplete="name"
               autoCapitalize="words"
-              placeholder="Dinesh Bachchani"
+              placeholder="Your full name"
             />
           </FormField>
 

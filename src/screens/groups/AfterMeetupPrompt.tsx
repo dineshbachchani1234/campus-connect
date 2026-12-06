@@ -58,7 +58,7 @@ export function AfterMeetupPrompt() {
               </>
             )}
           </DialogDescription>
-          <DialogTitle className="text-xl leading-tight font-semibold">Make this a weekly plan?</DialogTitle>
+          <DialogTitle className="text-xl leading-tight font-semibold">Make this a weekly group?</DialogTitle>
         </DialogHeader>
 
         {/* What "weekly" means, so nobody has to guess before tapping */}
