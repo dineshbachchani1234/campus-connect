@@ -80,9 +80,20 @@ export const useAppStore = create<AppState>()(
       user: null,
       ...freshData(),
 
+      // A new account starts from the sample plans without having joined any, and with no classes.
+      // Campus days and hours are asked on the next screen (Setup), so the feed is never a guess.
       signUp: (name, email) => {
-        const user: CurrentUser = { ...DEFAULT_USER, name, email }
-        set({ user, filters: defaultFilters(user) })
+        const user: CurrentUser = { ...DEFAULT_USER, name, email, classes: [] }
+        const fresh = freshData()
+        set({
+          ...fresh,
+          user,
+          filters: defaultFilters(user),
+          joinedPlanIds: [],
+          plans: fresh.plans.map((p) => ({ ...p, attendeeIds: p.attendeeIds.filter((a) => a !== 'me') })),
+          // Keep the facilitator's demo switches as they were
+          demo: get().demo,
+        })
       },
       logIn: (email) => {
         const user: CurrentUser = { ...DEFAULT_USER, name: nameFromEmail(email), email }
@@ -181,9 +192,10 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'campus-connect-v1',
-      // Version 2 replaced the sample students with our team's names, and version 3 added a full plan.
-      // Older saved data would miss these, so start fresh (signed out, sample data) instead of migrating it.
-      version: 3,
+      // Version 2 replaced the sample students with our team's names, version 3 added a full plan and
+      // version 4 changed what a new account starts with. Older saved data would miss these, so start
+      // fresh (signed out, sample data) instead of migrating it.
+      version: 4,
       migrate: () => ({ user: null, ...freshData() }) as unknown as AppState,
     },
   ),

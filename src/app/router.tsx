@@ -4,6 +4,7 @@ import { RequireAuth } from '@/app/RequireAuth'
 import { Splash } from '@/screens/onboarding/Splash'
 import { SignUp } from '@/screens/onboarding/SignUp'
 import { LogIn } from '@/screens/onboarding/LogIn'
+import { Setup } from '@/screens/onboarding/Setup'
 import { HomeFeed } from '@/screens/plans/HomeFeed'
 import { PlanDetails } from '@/screens/plans/PlanDetails'
 import { JoinConfirmation } from '@/screens/plans/JoinConfirmation'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
+          { path: '/setup', element: <Setup /> },
           { path: '/home', element: <HomeFeed /> },
           { path: '/plans/:planId', element: <PlanDetails /> },
           { path: '/plans/:planId/joined', element: <JoinConfirmation /> },

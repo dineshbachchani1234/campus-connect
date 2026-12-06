@@ -18,10 +18,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useFormFields } from '@/hooks/useFormFields'
-import { ACTIVITY_LABEL, DAY_NAME, sortDays } from '@/lib/plans'
+import { ACTIVITY_LABEL, DAY_NAME, formatTime, sortDays } from '@/lib/plans'
 import { ACTIVITIES, DAYS, type Activity, type Day } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
@@ -61,8 +62,12 @@ const SIZES = {
 type Size = keyof typeof SIZES
 
 const REASON_MAX = 120
-const EARLIEST = '07:00'
-const LATEST = '22:00'
+
+/** Start times every 15 minutes from 7:00 AM to 9:00 PM, stored as "HH:MM" */
+const START_TIMES = Array.from({ length: (21 - 7) * 4 + 1 }, (_, i) => {
+  const minutes = 7 * 60 + i * 15
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+})
 
 /**
  * Same chip style as the Filter sheet and Profile, so a chosen chip looks the same everywhere.
@@ -70,6 +75,38 @@ const LATEST = '22:00'
  */
 const chip =
   'h-11 rounded-full border px-4 text-sm focus:z-0 focus-visible:z-0 data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
+
+interface TimeSelectProps {
+  value: string
+  onChange: (value: string) => void
+  triggerRef: (el: HTMLElement | null) => void
+  /** Set by FormField: id, aria-invalid and aria-describedby */
+  id?: string
+  'aria-invalid'?: boolean
+  'aria-describedby'?: string
+}
+
+/** Start time picker. FormField passes the id and error props on to the button that opens the list. */
+function TimeSelect({ value, onChange, triggerRef, ...aria }: TimeSelectProps) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger
+        {...aria}
+        ref={triggerRef}
+        className="h-11 w-44 px-3 text-base aria-invalid:ring-0 aria-invalid:focus-visible:ring-3 data-[size=default]:h-11"
+      >
+        <SelectValue placeholder="Pick a time" />
+      </SelectTrigger>
+      <SelectContent position="popper" className="max-h-72">
+        {START_TIMES.map((t) => (
+          <SelectItem key={t} value={t} className="min-h-11 text-base">
+            {formatTime(t)}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
 
 /** A labelled set of chips where you pick one, with an error under it like FormField */
 function ChipField({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
@@ -121,10 +158,7 @@ export function CreatePlan() {
       place: (v) => (v.trim() ? undefined : 'Add a campus spot, like Snell Library.'),
       placeDetail: () => undefined,
       day: (v) => (v ? undefined : 'Pick a day.'),
-      startTime: (v) => {
-        if (!v) return 'Pick a start time.'
-        if (v < EARLIEST || v > LATEST) return 'Pick a time between 7:00 AM and 10:00 PM.'
-      },
+      startTime: (v) => (START_TIMES.includes(v) ? undefined : 'Pick a start time from the list.'),
       reason: (v) => (v.trim() ? undefined : 'Add one line on why, like Review for the midterm.'),
       visibility: () => undefined,
       classTag: () => undefined,
@@ -253,14 +287,12 @@ export function CreatePlan() {
             )}
           </ChipField>
 
+          {/* A list instead of typing, so the time is always complete (no missing AM or PM) */}
           <FormField label="Start time" hint="Plans last about an hour." error={errorFor('startTime')}>
-            <Input
-              {...field('startTime')}
-              className={cn(fieldInputClass, 'w-40')}
-              type="time"
-              step={900}
-              min={EARLIEST}
-              max={LATEST}
+            <TimeSelect
+              value={values.startTime}
+              onChange={(v) => setValue('startTime', v)}
+              triggerRef={focusRef('startTime')}
             />
           </FormField>
 
@@ -273,7 +305,7 @@ export function CreatePlan() {
               {...field('reason')}
               className="min-h-20 aria-invalid:ring-0 aria-invalid:focus-visible:ring-3 md:text-base"
               maxLength={REASON_MAX}
-              placeholder="Review for the CS 5340 midterm together"
+              placeholder="For example: review for the midterm together"
             />
           </FormField>
 
@@ -286,7 +318,9 @@ export function CreatePlan() {
                   icon: LockIcon,
                   label: 'My class',
                   hint:
-                    classes.length > 0 ? 'Only students in the class you pick' : 'Add your classes in Profile first',
+                    classes.length > 0
+                      ? 'Only students in the class you pick'
+                      : 'Add your classes in Profile to post to a class',
                   disabled: classes.length === 0,
                 },
                 { value: 'anyone', icon: GlobeIcon, label: 'Anyone at NU', hint: 'All verified Northeastern students' },

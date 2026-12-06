@@ -95,7 +95,7 @@ export function HomeFeed() {
         </Button>
 
         <div aria-live="polite" className="sr-only">
-          {status === 'success' && `${plans.length} plans found`}
+          {status === 'success' && `${plans.length} ${plans.length === 1 ? 'plan' : 'plans'} found`}
         </div>
 
         {status === 'loading' && (

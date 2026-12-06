@@ -1,4 +1,5 @@
 import { personById } from '@/lib/plans'
+import { useAppStore } from '@/store/useAppStore'
 
 const initials = (name: string) =>
   name
@@ -10,12 +11,14 @@ const initials = (name: string) =>
 
 /** Small overlapping circles with initials, for "who is going" */
 export function AvatarStack({ ids, max = 4 }: { ids: string[]; max?: number }) {
+  // Your own circle shows your initials, not a "Y" for You
+  const myName = useAppStore((s) => s.user?.name) ?? 'You'
   const shown = ids.slice(0, max)
   const extra = ids.length - shown.length
   return (
     <div className="flex -space-x-2" aria-hidden>
       {shown.map((id) => {
-        const name = id === 'me' ? 'You' : (personById(id)?.name ?? '?')
+        const name = id === 'me' ? myName : (personById(id)?.name ?? '?')
         return (
           <span
             key={id}

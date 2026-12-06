@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { LogOutIcon, PlusIcon, ShieldCheckIcon, XIcon } from 'lucide-react'
-import { FormField } from '@/components/FormField'
+import { LogOutIcon, ShieldCheckIcon } from 'lucide-react'
+import { ClassListEditor } from '@/components/ClassListEditor'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
+import { ScheduleFields } from '@/components/ScheduleFields'
 import { VerifiedBadge } from '@/components/VerifiedBadge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { TIME_WINDOW_LABEL } from '@/lib/plans'
 import { DAYS, TIME_WINDOWS, type Day, type TimeWindow } from '@/lib/types'
 import { useAppStore } from '@/store/useAppStore'
 
@@ -17,19 +15,7 @@ import { useAppStore } from '@/store/useAppStore'
 // Campus days and hours drive the default Home feed (design principle 1),
 // and classes drive "shares your class" on plans (principle 2).
 
-const chip =
-  'h-11 rounded-full border px-4 text-sm data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
-
 const sameSet = <T,>(a: T[], b: T[]) => a.length === b.length && a.every((x) => b.includes(x))
-
-/** Course codes like "CS 5340", "cs5340" or "INFO 6150" */
-const normalizeClass = (raw: string) => {
-  const m = raw
-    .trim()
-    .toUpperCase()
-    .match(/^([A-Z]{2,4})\s*-?\s*(\d{4})$/)
-  return m ? `${m[1]} ${m[2]}` : null
-}
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -50,8 +36,6 @@ export function Profile() {
 
   const [days, setDays] = useState<Day[]>(user?.campusDays ?? [])
   const [times, setTimes] = useState<TimeWindow[]>(user?.timeWindows ?? [])
-  const [classInput, setClassInput] = useState('')
-  const [classError, setClassError] = useState<string>()
 
   if (!user) return null
 
@@ -66,19 +50,8 @@ export function Profile() {
     toast.success(`Saved. Your feed now shows plans on ${ordered.join(', ')}.`)
   }
 
-  const addClass = () => {
-    const code = normalizeClass(classInput)
-    if (!code) {
-      setClassError('Use a course code like CS 5340.')
-      return
-    }
-    if (user.classes.includes(code)) {
-      setClassError(`${code} is already on your list.`)
-      return
-    }
+  const addClass = (code: string) => {
     updateProfile({ classes: [...user.classes, code] })
-    setClassInput('')
-    setClassError(undefined)
     toast.success(`Added ${code}`)
   }
 
@@ -124,31 +97,7 @@ export function Profile() {
 
         <Card title="When you are on campus">
           <p className="-mt-2 text-sm text-muted-foreground">Your Home feed starts with these days and hours.</p>
-          <fieldset className="grid gap-2">
-            <legend className="mb-1 text-sm font-medium">Days</legend>
-            <ToggleGroup type="multiple" value={days} onValueChange={(v) => setDays(v as Day[])} className="flex-wrap">
-              {DAYS.map((d) => (
-                <ToggleGroupItem key={d} value={d} className={chip}>
-                  {d}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </fieldset>
-          <fieldset className="grid gap-2">
-            <legend className="mb-1 text-sm font-medium">Times</legend>
-            <ToggleGroup
-              type="multiple"
-              value={times}
-              onValueChange={(v) => setTimes(v as TimeWindow[])}
-              className="flex-wrap"
-            >
-              {TIME_WINDOWS.map((t) => (
-                <ToggleGroupItem key={t} value={t} className={chip}>
-                  {TIME_WINDOW_LABEL[t]}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </fieldset>
+          <ScheduleFields days={days} times={times} onDaysChange={setDays} onTimesChange={setTimes} />
           {scheduleChanged && scheduleError && (
             <p className="text-sm text-destructive" role="alert">
               {scheduleError}
@@ -177,48 +126,7 @@ export function Profile() {
           <p className="-mt-2 text-sm text-muted-foreground">
             We use these to show who shares a class with you. Only the course code is shown.
           </p>
-          {user.classes.length > 0 ? (
-            <ul className="flex flex-wrap gap-2">
-              {user.classes.map((c) => (
-                <li
-                  key={c}
-                  className="inline-flex h-9 items-center gap-1 rounded-full border bg-secondary pr-1 pl-3 text-sm"
-                >
-                  {c}
-                  <Button variant="ghost" size="icon-sm" aria-label={`Remove ${c}`} onClick={() => removeClass(c)}>
-                    <XIcon />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">No classes yet.</p>
-          )}
-          <form
-            className="flex items-start gap-2"
-            onSubmit={(e) => {
-              e.preventDefault()
-              addClass()
-            }}
-          >
-            <div className="flex-1">
-              <FormField label="Add a class" error={classError}>
-                <Input
-                  className="h-11"
-                  placeholder="CS 5340"
-                  value={classInput}
-                  autoCapitalize="characters"
-                  onChange={(e) => {
-                    setClassInput(e.target.value)
-                    setClassError(undefined)
-                  }}
-                />
-              </FormField>
-            </div>
-            <Button type="submit" variant="outline" className="mt-6 h-11" disabled={!classInput.trim()}>
-              <PlusIcon /> Add
-            </Button>
-          </form>
+          <ClassListEditor classes={user.classes} onAdd={addClass} onRemove={removeClass} />
         </Card>
 
         <div className="flex gap-3 rounded-xl border border-success/30 bg-success/5 p-4 text-sm">

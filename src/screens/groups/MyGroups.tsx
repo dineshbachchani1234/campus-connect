@@ -43,7 +43,7 @@ export function MyGroups() {
             </Link>
           </Button>
           <p className="text-center text-sm text-muted-foreground md:text-left">
-            Every group starts as a plan. After it meets, you can make it weekly.
+            Every group starts as a plan. Join one, then tap Make it weekly on its page.
           </p>
         </div>
 
@@ -78,7 +78,7 @@ export function MyGroups() {
           {groups.length === 0 ? (
             <EmptyState
               title="No weekly groups yet"
-              body="After a plan meets, you can turn it into a weekly group."
+              body="Join a plan, then tap Make it weekly on its page. We also ask after a plan meets."
               action={
                 <Button variant="outline" asChild>
                   <Link to="/home">Find a plan on Campus Plans</Link>
