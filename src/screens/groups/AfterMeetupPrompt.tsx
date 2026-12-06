@@ -13,7 +13,7 @@ const joinNames = (names: string[]) =>
   names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 
 // T3 sheet 4: pops up after the session ends. "Make this weekly?" Owner: Furqan.
-// Opens on any screen whenever store.meetupPromptPlanId is set (demo panel or Group chat trigger).
+// Opens on any screen whenever store.meetupPromptPlanId is set (demo panel, Plan details or My Groups).
 // Feedback #4: says exactly what "weekly" will do before the tap, then confirms with a toast.
 export function AfterMeetupPrompt() {
   const planId = useAppStore((s) => s.meetupPromptPlanId)
@@ -44,9 +44,19 @@ export function AfterMeetupPrompt() {
       <DialogContent className="gap-5 p-5">
         <DialogHeader className="items-center gap-3 pt-2 text-center">
           {others.length > 0 && <AvatarStack ids={[...others, 'me']} />}
+          {/* Opened after the meetup, or from the plan page before it has met */}
           <DialogDescription className="text-base">
-            Your {shown?.title.toLowerCase()} just wrapped up.
-            {firstNames.length > 0 && <> You met {joinNames(firstNames)}.</>}
+            {shown?.status === 'met' ? (
+              <>
+                Your {shown.title.toLowerCase()} just ended.
+                {firstNames.length > 0 && <> You met {joinNames(firstNames)}.</>}
+              </>
+            ) : (
+              <>
+                You're going to {shown?.title.toLowerCase()}
+                {firstNames.length > 0 && <> with {joinNames(firstNames)}</>}.
+              </>
+            )}
           </DialogDescription>
           <DialogTitle className="text-xl leading-tight font-semibold">Make this a weekly plan?</DialogTitle>
         </DialogHeader>
@@ -84,7 +94,7 @@ export function AfterMeetupPrompt() {
               Not now
             </Button>
             <p className="text-center text-sm text-muted-foreground">
-              No rush. You can still make it weekly later from My Groups.
+              No rush. You can make it weekly later from the plan's page.
             </p>
           </div>
         </div>

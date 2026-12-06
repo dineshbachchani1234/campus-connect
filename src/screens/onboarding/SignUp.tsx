@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import { toast } from 'sonner'
 import { FormField, fieldInputClass } from '@/components/FormField'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Screen } from '@/components/Screen'
@@ -35,8 +34,8 @@ export function SignUp() {
     setTimeout(() => {
       const name = values.name.trim()
       signUp(name, normalizeEmail(values.email))
-      toast.success(`Welcome, ${name.split(' ')[0]}!`, { description: 'Here are plans on the days you are on campus.' })
-      navigate('/home', { replace: true })
+      // Next: ask when they are on campus, so the first feed is not a guess
+      navigate('/setup', { replace: true })
     }, 700)
   }
 

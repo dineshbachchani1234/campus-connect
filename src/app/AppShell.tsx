@@ -6,8 +6,8 @@ import { SideNav } from '@/components/SideNav'
 import { Toaster } from '@/components/ui/sonner'
 import { AfterMeetupPrompt } from '@/screens/groups/AfterMeetupPrompt'
 
-/** Screens without navigation (before you sign in) */
-const NO_NAV = ['/', '/signup', '/login']
+/** Screens without navigation (before you sign in, and the setup step right after) */
+const NO_NAV = ['/', '/signup', '/login', '/setup']
 /** List screens that use the full width for a grid of cards */
 const WIDE = ['/home', '/groups']
 

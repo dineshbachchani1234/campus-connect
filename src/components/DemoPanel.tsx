@@ -14,6 +14,7 @@ import { Switch } from '@/components/ui/switch'
 import { demoParam, useDemoMode } from '@/lib/demoMode'
 import { eventLog, labelFor, summarize, useSessionLog } from '@/lib/eventLog'
 import { formatTime } from '@/lib/plans'
+import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store/useAppStore'
 
 const TASKS = [
@@ -101,6 +102,9 @@ function useDemoTracking() {
 export function DemoPanel() {
   useDemoTracking()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  // Screens without the sidebar or tabs, where the top right corner is free
+  const beforeSignIn = ['/', '/signup', '/login', '/setup'].includes(pathname)
   const { enabled, panelOpen, setPanelOpen, setEnabled } = useDemoMode()
   const log = useSessionLog()
 
@@ -125,13 +129,17 @@ export function DemoPanel() {
 
   return (
     <>
-      {/* Hidden while a task runs so the participant is not distracted. Use a long press or Shift+D instead. */}
+      {/* Placed where no screen has a button: top right before sign in, the empty bottom of the sidebar
+          after. Phones then use a long press on the title or Shift+D. Hidden while a task runs. */}
       {!activeTask && (
         <button
           type="button"
           onClick={() => setPanelOpen(true)}
           aria-label="Open demo panel"
-          className="fixed bottom-20 left-3 z-40 inline-flex items-center gap-1.5 rounded-full border border-warning bg-warning/90 px-3 py-1.5 text-xs font-semibold text-foreground shadow-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:right-4 md:bottom-4 md:left-auto"
+          className={cn(
+            'fixed z-40 inline-flex h-9 items-center gap-1.5 rounded-full border border-warning bg-warning/90 px-3 text-xs font-semibold text-foreground shadow-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+            beforeSignIn ? 'top-4 right-3 md:top-6 md:right-4' : 'bottom-4 left-4 max-md:hidden',
+          )}
           data-demo-panel
         >
           <FlaskConicalIcon className="size-3.5" aria-hidden />
@@ -142,7 +150,7 @@ export function DemoPanel() {
       <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
         <SheetContent
           side="right"
-          className="w-full overflow-y-auto sm:max-w-sm"
+          className="overflow-x-hidden overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-sm"
           data-demo-panel
           // Do not jump into the Participant field, so a shortcut key is not typed into it
           onOpenAutoFocus={(e) => e.preventDefault()}
@@ -222,7 +230,7 @@ export function DemoPanel() {
                   <div className="grid gap-1.5">
                     <Label htmlFor="demo-meetup">Plan that just met</Label>
                     <Select value={selectedMeetup?.id} onValueChange={setMeetupPlanId}>
-                      <SelectTrigger id="demo-meetup" className="w-full">
+                      <SelectTrigger id="demo-meetup" className="h-11 w-full min-w-0 data-[size=default]:h-11">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -271,7 +279,7 @@ export function DemoPanel() {
             <Section title="App data">
               <p className="text-sm text-muted-foreground">
                 {user ? `Signed in as ${user.name}` : 'Signed out'} · {joinedPlanIds.length} joined · {groups.length}{' '}
-                weekly groups
+                weekly {groups.length === 1 ? 'group' : 'groups'}
               </p>
               {!user && (
                 <Button

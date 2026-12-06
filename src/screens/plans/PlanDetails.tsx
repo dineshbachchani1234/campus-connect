@@ -8,6 +8,7 @@ import {
   ClockIcon,
   MapPinIcon,
   MessageCircleIcon,
+  RepeatIcon,
   UsersIcon,
 } from 'lucide-react'
 import { AvatarStack } from '@/components/AvatarStack'
@@ -48,6 +49,8 @@ export function PlanDetails() {
   const user = useAppStore((s) => s.user)
   const joinPlan = useAppStore((s) => s.joinPlan)
   const leavePlan = useAppStore((s) => s.leavePlan)
+  const openMeetupPrompt = useAppStore((s) => s.openMeetupPrompt)
+  const isWeekly = useAppStore((s) => s.groups.some((g) => g.planId === planId))
   const navigate = useNavigate()
   const [leaveOpen, setLeaveOpen] = useState(false)
 
@@ -183,7 +186,7 @@ export function PlanDetails() {
                         <span className="text-sm font-normal text-muted-foreground">({person.pronouns})</span>
                       )}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {person.program}
                       {shared && ' · shares your class'}
                     </p>
@@ -204,8 +207,8 @@ export function PlanDetails() {
           <p className="rounded-xl bg-muted px-4 py-3 text-sm leading-relaxed">{plan.reason}</p>
         </section>
 
-        {/* Action area */}
-        <section aria-live="polite" className="mt-auto space-y-3">
+        {/* What you can do once you have joined */}
+        <section aria-live="polite" className="space-y-3">
           {joined ? (
             // Feedback #3: a clear "already enrolled" state instead of a second Join button
             <>
@@ -217,7 +220,7 @@ export function PlanDetails() {
                 <div>
                   <p className="font-semibold">You're going</p>
                   <p className="text-sm text-muted-foreground">
-                    You already joined this plan, so there is nothing else to do. See you {DAY_NAME[plan.day]}!
+                    You already joined this plan. See you {DAY_NAME[plan.day]}!
                   </p>
                 </div>
               </div>
@@ -240,6 +243,28 @@ export function PlanDetails() {
                   <p className="text-center text-sm text-muted-foreground">Say hi or ask where to find everyone.</p>
                 </div>
               </div>
+              {/* Task 2: you can make a plan weekly yourself, not only when we ask after it meets */}
+              <div className="space-y-2 rounded-xl border p-4">
+                {isWeekly ? (
+                  <>
+                    <p className="flex items-center gap-2 font-medium">
+                      <RepeatIcon className="size-4 text-muted-foreground" aria-hidden /> This is a weekly group
+                    </p>
+                    <Button asChild variant="outline" className="w-full">
+                      <Link to="/groups">See it in My Groups</Link>
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      Want to meet every {DAY_NAME[plan.day]}? Make it a weekly group with a reminder.
+                    </p>
+                    <Button variant="outline" className="w-full" onClick={() => openMeetupPrompt(plan.id)}>
+                      <RepeatIcon aria-hidden /> Make it weekly
+                    </Button>
+                  </>
+                )}
+              </div>
               {!isHost && (
                 <Button
                   variant="ghost"
@@ -250,30 +275,42 @@ export function PlanDetails() {
                 </Button>
               )}
             </>
-          ) : full ? (
-            <>
-              <Button size="xl" disabled>
-                This plan is full
-              </Button>
-              <p className="text-center text-sm text-muted-foreground">
-                All {plan.maxSize} spots are taken.{' '}
-                <Link to="/create" className="font-medium text-primary underline-offset-4 hover:underline">
-                  Create your own plan
-                </Link>
-              </p>
-            </>
-          ) : (
-            <>
-              <Button size="xl" onClick={handleJoin}>
-                Join this plan
-              </Button>
-              <p className="text-center text-xs text-muted-foreground">
-                Only verified Northeastern students can see and join plans.
-              </p>
-            </>
-          )}
+          ) : null}
         </section>
       </Screen>
+
+      {/* Join stays in reach without scrolling: a bar above the tabs on phones, at the bottom of the column on laptops */}
+      {!joined && (
+        <div className="sticky bottom-[calc(3.5rem+1px)] z-10 border-t bg-background/95 backdrop-blur md:bottom-0">
+          <div className="mx-auto w-full max-w-(--content-max) space-y-2 px-4 py-3 md:px-8">
+            {full ? (
+              <>
+                <Button size="xl" disabled>
+                  This plan is full
+                </Button>
+                <p className="text-center text-sm text-muted-foreground">
+                  All {plan.maxSize} spots are taken.{' '}
+                  <Link
+                    to="/create"
+                    className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    Create your own plan
+                  </Link>
+                </p>
+              </>
+            ) : (
+              <>
+                <Button size="xl" onClick={handleJoin}>
+                  Join this plan
+                </Button>
+                <p className="text-center text-xs text-muted-foreground">
+                  Only verified Northeastern students can see and join plans.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
       <Dialog open={leaveOpen} onOpenChange={setLeaveOpen}>
         <DialogContent>
