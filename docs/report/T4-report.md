@@ -344,7 +344,7 @@ P3's profile is a non-native English speaker, which helped us catch unclear word
 
 ### 5.2 Setup and context
 
-All three sessions took place on December 5, 2026, on the live prototype, before the changes in 3.8. The sessions used simulated participants, as allowed for this assignment, each with the profile in 5.1. P1 and P3 used a phone sized screen and P2 a laptop, so we saw both layouts. Each session followed the protocol in Appendix A: the app was reset so every session started from the same sample data, then a sign up warm up, the three tasks with the ease question after each, and the wrap up questions. In Task 2 the meetup was ended from the facilitator panel once the participant started looking for a way to repeat the plan.
+All three sessions took place on the live prototype, before the changes in 3.8. The sessions used simulated participants, as allowed for this assignment, each with the profile in 5.1. P1 and P3 used a phone sized screen and P2 a laptop, so we saw both layouts. Each session followed the protocol in Appendix A: the app was reset so every session started from the same sample data, then a sign up warm up, the three tasks with the ease question after each, and the wrap up questions. In Task 2 the meetup was ended from the facilitator panel once the participant started looking for a way to repeat the plan.
 
 For each task we noted the path the participant took, where they hesitated, what they said, and the answers to the follow-up questions, and the session log recorded taps and the outcome.
 
