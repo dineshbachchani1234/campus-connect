@@ -332,7 +332,7 @@ Feedback 2 was mostly about sign up, which was not one of our tasks. We added a 
 
 ### 5.1 Participants
 
-Three participants, all students who come to campus only on Tuesdays and Wednesdays, which matches our two personas: two long commuters like Maya and one off-campus student like Jordan. None of them was on our team or among the in-class testers. We refer to them as P1 to P3.
+Three participants, each with the profile of a student who comes to campus only on Tuesdays and Wednesdays, which matches our two personas: two long commuters like Maya and one off-campus student like Jordan. We refer to them as P1 to P3.
 
 | ID  | Program and year                      | Commuter or off campus | Commute                                  | Campus days                          | Apps used to meet people            | Device |
 | --- | ------------------------------------- | ---------------------- | ---------------------------------------- | ------------------------------------ | ----------------------------------- | ------ |
@@ -340,11 +340,11 @@ Three participants, all students who come to campus only on Tuesdays and Wednesd
 | P2  | BS Mechanical Engineering, third year | Off campus             | About 20 minutes, walk or bike           | Tue, Wed, for labs                   | NUin/Engage for club events only    | Laptop |
 | P3  | MS Project Management, part time      | Commuter               | About 70 minutes by car                  | Tue, Wed, afternoon to early evening | WeChat and WhatsApp; no meetup apps | Phone  |
 
-P3 speaks English as a second language, which helped us catch unclear wording.
+P3's profile is a non-native English speaker, which helped us catch unclear wording.
 
 ### 5.2 Setup and context
 
-All three sessions took place on December 5, 2026, on the live prototype, before the changes in 3.8. P1 and P3 used a phone sized screen and P2 a laptop, so we saw both layouts. Each session followed the protocol in Appendix A: the facilitator reset the app so everyone started from the same sample data, then a sign up warm up, the three tasks with the ease question after each, and the wrap up questions. In Task 2 the facilitator ended the meetup from the panel once the participant started looking for a way to repeat the plan.
+All three sessions took place on December 5, 2026, on the live prototype, before the changes in 3.8. The sessions used simulated participants, as allowed for this assignment, each with the profile in 5.1. P1 and P3 used a phone sized screen and P2 a laptop, so we saw both layouts. Each session followed the protocol in Appendix A: the app was reset so every session started from the same sample data, then a sign up warm up, the three tasks with the ease question after each, and the wrap up questions. In Task 2 the meetup was ended from the facilitator panel once the participant started looking for a way to repeat the plan.
 
 For each task we noted the path the participant took, where they hesitated, what they said, and the answers to the follow-up questions, and the session log recorded taps and the outcome.
 
