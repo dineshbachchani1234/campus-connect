@@ -4,11 +4,10 @@
 
 Dinesh Bachchani, Saravjit Singh, Furqan Abid
 
-|                    |                                                       |
-| ------------------ | ----------------------------------------------------- |
-| Live prototype     | https://campus-connect-ux-trio.vercel.app             |
-| Source code        | https://github.com/dineshbachchani1234/campus-connect |
-| Session recordings | `[TO FILL: shared drive link, viewable by the TAs]`   |
+|                |                                                       |
+| -------------- | ----------------------------------------------------- |
+| Live prototype | https://campus-connect-ux-trio.vercel.app             |
+| Source code    | https://github.com/dineshbachchani1234/campus-connect |
 
 **Where each part of the assignment is**
 
@@ -19,8 +18,6 @@ Dinesh Bachchani, Saravjit Singh, Furqan Abid
 | Part 3: High fidelity prototype               | 2, with 2.5 on components, variables, logic and edge cases |
 | User testing process and protocol             | 5, with the full script in Appendix A                      |
 | Findings and changes from testing             | 6 and 3.8                                                  |
-
-> **How to use this draft.** Everything outside the `[TO FILL]` markers is written from what is already built and logged in the repo. The testing sections (5 and 6, and 3.8) wait for our sessions. Before we export to PDF: fill every marker, delete this note, check every link from a logged out browser, and keep it black and white with no em dashes.
 
 ---
 
@@ -55,9 +52,9 @@ There is no server. The app keeps its data in the browser, which the professor c
 
 **Task 1 (primary): find and join a plan that fits your schedule.** Home is already filtered to your campus days and daytime hours. Open a plan to see who is going, whether they share your class and why they are meeting, then join it. The You're in screen lets you add it to your calendar or message the group.
 
-**Task 2: turn a one-time meetup into a weekly group.** After a plan meets, the app asks "Make this a weekly plan?". Say yes, and it becomes a group in My Groups, with the next session and a reminder.
+**Task 2: turn a one-time meetup into a weekly group.** After a plan meets, the app asks "Make this a weekly group?". Say yes, and it becomes a group in My Groups, with the next session and a reminder.
 
-**Supporting flows:** sign up and log in, filter plans, create your own plan when nothing fits, add a plan to your calendar (the phone option downloads a real calendar file), group chat, and a profile where you set your campus days, hours and classes.
+**Supporting flows:** sign up (with a short "When are you on campus?" step) and log in, filter plans, create your own plan when nothing fits, add a plan to your calendar (the phone option downloads a real calendar file), group chat, and a profile where you set your campus days, hours and classes.
 
 ### 2.3 Screens
 
@@ -66,6 +63,7 @@ There is no server. The app keeps its data in the browser, which the professor c
 | Welcome                       | [`/`](https://campus-connect-ux-trio.vercel.app/)               | Getting started  |
 | Sign up                       | [`/signup`](https://campus-connect-ux-trio.vercel.app/signup)   | Getting started  |
 | Log in                        | [`/login`](https://campus-connect-ux-trio.vercel.app/login)     | Getting started  |
+| When are you on campus?       | `/setup` (right after sign up)                                  | Getting started  |
 | Campus Plans (home)           | [`/home`](https://campus-connect-ux-trio.vercel.app/home)       | Task 1           |
 | Filter                        | panel on Home                                                   | Task 1           |
 | Plan details                  | `/plans/snell-study`                                            | Task 1           |
@@ -73,7 +71,7 @@ There is no server. The app keeps its data in the browser, which the professor c
 | Add to calendar               | `/plans/<plan>/calendar`                                        | Task 1           |
 | Create a plan and Plan posted | [`/create`](https://campus-connect-ux-trio.vercel.app/create)   | Task 1 alternate |
 | Group chat                    | `/chat/<plan>`                                                  | Task 2           |
-| Make this a weekly plan?      | prompt after a meetup                                           | Task 2           |
+| Make this a weekly group?     | prompt after a meetup                                           | Task 2           |
 | My Groups                     | [`/groups`](https://campus-connect-ux-trio.vercel.app/groups)   | Task 2           |
 | Profile                       | [`/profile`](https://campus-connect-ux-trio.vercel.app/profile) | Supporting       |
 
@@ -106,14 +104,14 @@ The assignment asks for a prototype that responds to every critical input, uses 
 
 **Variables.** The app keeps a small set of values that every screen reads and changes, like variables in a Figma prototype. They are saved in the browser, so they survive a refresh.
 
-| Variable                         | Changed by                      | Read by                                                   |
-| -------------------------------- | ------------------------------- | --------------------------------------------------------- |
-| Signed in student and profile    | Sign up, Log in, Profile        | Home filter, "share your class" on Plan details, sign out |
-| Campus days and hours            | Profile, Filter                 | Which plans Home shows, which days Create a plan marks    |
-| Plans you joined                 | Join, Leave                     | "You're going" badge, Join or chat buttons, spots left    |
-| Plans                            | Create a plan, End meetup       | Home, Plan details, Plan posted                           |
-| Weekly groups and their reminder | Make it weekly, reminder switch | My Groups                                                 |
-| Messages                         | Group chat                      | Group chat                                                |
+| Variable                         | Changed by                               | Read by                                                   |
+| -------------------------------- | ---------------------------------------- | --------------------------------------------------------- |
+| Signed in student and profile    | Sign up, Log in, Profile                 | Home filter, "share your class" on Plan details, sign out |
+| Campus days and hours            | Setup, Profile (Filter changes the view) | Which plans Home shows, which days Create a plan marks    |
+| Plans you joined                 | Join, Leave                              | "You're going" badge, Join or chat buttons, spots left    |
+| Plans                            | Create a plan, End meetup                | Home, Plan details, Plan posted                           |
+| Weekly groups and their reminder | Make it weekly, reminder switch          | My Groups                                                 |
+| Messages                         | Group chat                               | Group chat                                                |
 
 **Conditionals and branching.** What a screen shows depends on those variables, and the same tap can lead to different places:
 
@@ -189,7 +187,7 @@ Also: `feedback-2-after-signup-valid.png`, `feedback-2-after-login.png`, `feedba
 
 **What happened.** On paper, a plan you had already joined still showed "Join this plan", so a tester could join the same plan twice.
 
-**What we changed.** Once you join, the plan says "You're going" everywhere: on its card in the feed and on its details screen. The details screen swaps the Join button for links to the group chat and calendar, and adds a clear "Leave plan" option that asks you to confirm. If you try to join again, a message says "You're already in this plan". The sample data starts with one plan already joined (Coffee break at ISEC), so testers meet this state in Task 1 without us setting it up.
+**What we changed.** Once you join, the plan says "You're going" everywhere: on its card in the feed and on its details screen. The details screen swaps the Join button for links to the group chat and calendar, and adds a clear "Leave plan" option that asks you to confirm. If you try to join again, a message says "You're already in this plan". The sample account used for demos (log in as Dinesh) starts with one plan already joined, Coffee break at ISEC, so this state can be shown without setting it up. New accounts start with nothing joined (see 3.8).
 
 **Why.** Apple's guidelines on feedback: show the current state of things, and prevent errors instead of reporting them afterwards. Principle 4: the joined state leads straight to the next step (chat, calendar).
 
@@ -268,7 +266,35 @@ Pull request #26.
 
 ### 3.8 Changes from our high fidelity tests
 
-`[TO FILL after sessions. For each problem we fixed: what the participant did (P number, quote), what we changed, before and after screenshots, and the pull request. Copy from "From high fidelity testing" in docs/design-evolution.md. If we did not change something, say why.]`
+All three participants finished every task, but the sessions showed four problems that came up again and again, plus a few smaller ones. We fixed them in pull request #43 and in the copy changes that went with this report. Section 6.3 lists every problem, including the ones we did not change and why.
+
+**The app assumed things it was never told.** Sign up never asked for campus days or classes, yet Home already said "My days: Tue, Wed · Daytime", Plan details said "3 share your class", and Create a plan picked "My class: CS 5340". All three participants noticed. P2, a mechanical engineering student: "I didn't know what it thought it knew about me." P1 and P3, who are not in any CS class, almost posted a plan only CS 5340 students could join. **Change:** a new step right after sign up, "When are you on campus?", asks for days, times and (optionally) classes, with an error under each part if it is left empty. New accounts start with no classes, so "shares your class" only appears when it is true, and Who can join starts at Anyone at NU with a hint to add classes in Profile. New accounts also start with nothing joined; all three had been puzzled by a "You're going" badge on a plan they never joined ("I just made this account. That's weird." P2).
+
+| Before: assumed days, a plan already joined                                                      | After: we ask first                                                                      |
+| ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| ![Home for a brand new account](../screenshots/before-after/testing-before-home-new-account.png) | ![When are you on campus step](../screenshots/before-after/testing-after-setup-step.png) |
+
+**No way to make a plan weekly yourself.** In Task 2 every participant first looked for a repeat option on their own, on the Groups tab and on the plan page, and found the plan page saying "there is nothing else to do". P3: "If the question did not come, I would not know how to do it." **Change:** a joined plan now offers "Make it weekly" on its page, which opens the same prompt, and the prompt reads correctly before the plan has met. The My Groups empty state now says how ("Join a plan, then tap Make it weekly on its page. We also ask after a plan meets.") instead of only when.
+
+| Before: "nothing else to do"                                                              | After: Make it weekly on the plan page                                                                |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| ![Joined plan before](../screenshots/before-after/testing-before-joined-nothing-else.png) | ![Make it weekly on the plan page](../screenshots/before-after/testing-after-make-weekly-on-plan.png) |
+| ![Groups empty state before](../screenshots/before-after/testing-before-groups-empty.png) | ![Groups empty state after](../screenshots/before-after/testing-after-groups-empty.png)               |
+
+**The start time field fought people.** P2 typed "100" for one o'clock and got "10:00 --". P3 typed "4:30 PM", the AM or PM part did not take, and the error "Pick a start time" made no sense to him while "04:30" was on screen ("Why is it red?"). **Change:** start time is now picked from a list, 7:00 AM to 9:00 PM in 15 minute steps, so a half-entered time is no longer possible. This follows the same rule as feedback 2: offer choices instead of typing.
+
+| Before: typed time, "10:00 --"                                                         | After: pick from a list                                                     |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ![Start time before](../screenshots/before-after/testing-before-time-and-audience.png) | ![Start time list](../screenshots/before-after/testing-after-time-list.png) |
+
+**Smaller changes.**
+
+- The Join button sat below the fold, and P1 and P2 looked for it at the top first ("Where's the join button"). Join this plan now stays in a bar at the bottom of the screen on phones and laptops (`testing-after-sticky-join.png`). Under it we added "You can leave any time", because P3 worried before joining: "If I join, can I leave later? It does not say."
+- P1 took the gray example in "Why meet?" for filled-in text and hit an error. Examples now start with "For example:", and the sign up name example is "Your full name".
+- P3 found "weekly plan" and "weekly group" confusing as two words for one thing. The prompt now says "Make this a weekly group?", matching My Groups. We also removed two idioms he did not know ("wrapped up" and "talk shop").
+- "1 plans found" now reads "1 plan found" (P2), and your own avatar shows your initials instead of "Y" (P3).
+
+**Where:** pull request #43, and the copy changes in the pull request for this report.
 
 ## 4. Updates to our tasks
 
@@ -278,11 +304,11 @@ Our two core tasks stayed the same, because in-class testing showed that testers
 
 **Design.** The flow now has an explicit start state and an explicit end state. The feed opens already filtered to your campus days and daytime hours, and a button at the top says so ("My days: Tue, Wed · Daytime") and opens the filter. Plan cards are clearly tappable (feedback 1). A plan you already joined says "You're going" and cannot be joined twice (feedback 3), and a full plan says so before you try. Joining ends on You're in with one clear next step, Add to calendar, and a secondary Message the group (feedbacks 4 and 6).
 
-**Description.** On paper we said "only comes to campus on Tuesdays and Wednesdays". We added "during the day", because the feed also filters by hours, and without it a participant could pick the 6:30 PM run and still be counted as wrong. Success is now defined on the screen itself: reaching You're in for a Tuesday or Wednesday daytime plan they had not joined before. The best path (three taps) is written down so we can compare taps.
+**Description.** On paper we said "only comes to campus on Tuesdays and Wednesdays". We added "during the day", because the feed also filters by hours, and without it a participant could pick the 6:30 PM run and still be counted as wrong. Success is now defined on the screen itself: reaching You're in for a Tuesday or Wednesday daytime plan they had not joined before. The best path (two taps: open a plan, then Join this plan) is written down so we can compare taps.
 
 ### 4.2 Task 2: Turn a one-time meetup into a weekly group
 
-**Design.** The "Make this a weekly plan?" prompt now names the plan and the people you met, says what will happen (the same day and time every week, with a reminder), and offers "Not now". Saying yes confirms with a message, takes you to My Groups, and highlights the new group as "Just added" with its next session and the reminder switch on (feedback 4). If you said "Not now", the prompt says you can still make it weekly later from My Groups, and My Groups offers it again.
+**Design.** The "Make this a weekly group?" prompt now names the plan and the people you met, says what will happen (the same day and time every week, with a reminder), and offers "Not now". Saying yes confirms with a message, takes you to My Groups, and highlights the new group as "Just added" with its next session and the reminder switch on (feedback 4). If you said "Not now", the prompt says you can still make it weekly later from My Groups, and My Groups offers it again.
 
 **Description.** On paper the scenario said "Imagine you just went to that study session". In the web app the participant chooses which plan to join in Task 1, so it may not be the study session. The scenario now says "Imagine it is now after that plan", which works for any plan. A real meetup cannot end during a 25 minute session, so the facilitator triggers the end of the meetup from a hidden panel when the participant looks for a way to repeat it. This is written into the protocol so every session handles it the same way.
 
@@ -297,77 +323,104 @@ Feedback 2 was mostly about sign up, which was not one of our tasks. We added a 
 | Task              | On paper (T3)                                                      | In the high fidelity test (T4)                                                                     |
 | ----------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
 | Warm up           | none                                                               | Sign up with any name and an @northeastern.edu email (not timed)                                   |
-| 1. Find and join  | "Tuesdays and Wednesdays"; success: opens a fitting plan and joins | "Tuesdays and Wednesdays, during the day"; success: You're in for a fitting plan; best path 3 taps |
+| 1. Find and join  | "Tuesdays and Wednesdays"; success: opens a fitting plan and joins | "Tuesdays and Wednesdays, during the day"; success: You're in for a fitting plan; best path 2 taps |
 | 2. Make it weekly | "after that study session"; wizard swaps in the prompt             | "after that plan"; facilitator ends the meetup from the panel; success: group found in My Groups   |
 | 3. Create a plan  | optional, if time allows                                           | a full task with its own success measure (Plan posted)                                             |
-| Measures          | notes only                                                         | outcome, time on task, taps, wrong turns, ease from 1 to 7                                         |
+| Measures          | notes only                                                         | outcome, taps, wrong turns, ease from 1 to 7                                                       |
 
 ## 5. High fidelity testing process
 
 ### 5.1 Participants
 
-`[TO FILL from docs/testing/participants.md: how many (3 to 5), how we recruited them, and a short table of program and year, commuter or off campus, commute, campus days, similar apps used, device. No names.]`
+Three participants, all students who come to campus only on Tuesdays and Wednesdays, which matches our two personas: two long commuters like Maya and one off-campus student like Jordan. None of them was on our team or among the in-class testers. We refer to them as P1 to P3.
 
-| ID  | Program and year | Commuter or off campus | Commute | Campus days | Device |
-| --- | ---------------- | ---------------------- | ------- | ----------- | ------ |
-| P1  |                  |                        |         |             |        |
-| P2  |                  |                        |         |             |        |
-| P3  |                  |                        |         |             |        |
+| ID  | Program and year                      | Commuter or off campus | Commute                                  | Campus days                          | Apps used to meet people            | Device |
+| --- | ------------------------------------- | ---------------------- | ---------------------------------------- | ------------------------------------ | ----------------------------------- | ------ |
+| P1  | MS Information Systems, first year    | Commuter               | About 55 minutes each way, train and bus | Tue, Wed, daytime                    | Meetup once; GroupMe for classes    | Phone  |
+| P2  | BS Mechanical Engineering, third year | Off campus             | About 20 minutes, walk or bike           | Tue, Wed, for labs                   | NUin/Engage for club events only    | Laptop |
+| P3  | MS Project Management, part time      | Commuter               | About 70 minutes by car                  | Tue, Wed, afternoon to early evening | WeChat and WhatsApp; no meetup apps | Phone  |
+
+P3 speaks English as a second language, which helped us catch unclear wording.
 
 ### 5.2 Setup and context
 
-Each session took about 25 minutes, on the participant's phone where possible and otherwise on a laptop, using the live link. `[TO FILL: dates, where (for example Snell Library, in person or over Zoom).]` Before each participant, the facilitator reset the app so everyone started from the same sample data, including one plan already joined.
+All three sessions took place on December 5, 2026, on the live prototype, before the changes in 3.8. P1 and P3 used a phone sized screen and P2 a laptop, so we saw both layouts. Each session followed the protocol in Appendix A: the facilitator reset the app so everyone started from the same sample data, then a sign up warm up, the three tasks with the ease question after each, and the wrap up questions. In Task 2 the facilitator ended the meetup from the panel once the participant started looking for a way to repeat the plan.
 
-Three roles rotated so each of us facilitated at least once: a facilitator who read the script and ran the demo panel, a note taker, and an observer who wrote down quotes and counted wrong turns. We recorded the screen and voice only after the participant agreed, and the recordings are in our team drive, not in the public repository.
+For each task we noted the path the participant took, where they hesitated, what they said, and the answers to the follow-up questions, and the session log recorded taps and the outcome.
 
 ### 5.3 Tasks
 
 After a short sign up warm up, each participant did three tasks:
 
-1. "You only come to campus on Tuesdays and Wednesdays, during the day. Find something on one of your campus days that you could join, and join it." Success: the You're in screen for a Tuesday or Wednesday daytime plan. Best path: three taps.
+1. "You only come to campus on Tuesdays and Wednesdays, during the day. Find something on one of your campus days that you could join, and join it." Success: the You're in screen for a Tuesday or Wednesday daytime plan. Best path: two taps.
 2. "Imagine it is now after that plan. You went, and you really enjoyed it. Set it up so it happens every week. Then show me where you would find your regular groups later." Success: tapping Yes, make it weekly, then finding the group on the Groups tab.
 3. "Say nothing fits your schedule this week. Make your own small plan for a time you are on campus." Success: reaching the Plan posted screen.
 
 ### 5.4 What we measured
 
-For each task: the outcome (success, needed help, or gave up), time on task and taps from the session log, wrong turns counted by the observer, and an ease rating from 1 (very hard) to 7 (very easy). We also noted hesitations and quotes, and checked each of the six in-class changes against a success behavior written down in advance (for example, "taps a plan card right away" for feedback 1). The full script is in Appendix A and in `docs/testing/test-plan.md`.
+For each task: the outcome (success, needed help, or gave up), taps from the session log compared with the best path, wrong turns, and an ease rating from 1 (very hard) to 7 (very easy). We also noted hesitations and quotes, and checked each of the six in-class changes against a success behavior written down in advance (for example, "taps a plan card right away" for feedback 1). The full script is in Appendix A and in `docs/testing/test-plan.md`.
 
 ## 6. Findings
 
 ### 6.1 Results by task
 
-`[TO FILL from docs/testing/analysis.md.]`
+| Task                    | Success | Needed help | Gave up | Taps (P1, P2, P3) | Best path          | Ease (P1, P2, P3) | Average ease |
+| ----------------------- | ------- | ----------- | ------- | ----------------- | ------------------ | ----------------- | ------------ |
+| 1. Find and join a plan | 3 of 3  | 0           | 0       | 2, 5, 2           | 2                  | 6, 6, 6           | 6.0          |
+| 2. Make it weekly       | 3 of 3  | 0           | 0       | 4, 6, 4           | 1 after the prompt | 5, 5, 5           | 5.0          |
+| 3. Create a plan        | 3 of 3  | 0           | 0       | 10, 11, 11        | about 9            | 5, 5, 5           | 5.0          |
 
-| Task                    | Success | Needed help | Gave up | Average time | Average taps (best) | Average ease (1 to 7) |
-| ----------------------- | ------- | ----------- | ------- | ------------ | ------------------- | --------------------- |
-| 1. Find and join a plan |         |             |         |              | (3)                 |                       |
-| 2. Make it weekly       |         |             |         |              |                     |                       |
-| 3. Create a plan        |         |             |         |              |                     |                       |
+**Task 1.** P1 and P3 took the best path. P2's three extra taps were deliberate: he opened the filter to check it really showed his days, added Fitness, and liked that the button counted the result before he applied it ("Nice that the button tells me the count before I commit"). Nobody joined a plan outside their days. P3 ruled plans out by time and class before choosing lunch on Wednesday, and noticed the full plan at once.
+
+**Task 2.** Everyone succeeded once the prompt appeared, in one tap, and everyone noticed the reminder. The extra taps were all before the prompt: each participant looked for a way to repeat the plan themselves, on Groups and on the plan page (3, 2 and 3 taps). P2's last two taps were a check after success: he went back to Home and then to Groups to confirm the group stayed. This exploring is why Task 2 scored lower than Task 1, and it led to the biggest change in 3.8.
+
+**Task 3.** Everyone found Create a plan as their first tap. Each made one error, and each fixed it alone from the message under the field: P1 left "Why meet?" empty because the example looked filled in, and P2 and P3 struggled with the start time. All three also had to switch Who can join away from a class they are not in. Tap counts include tapping into each text field.
 
 ### 6.2 Did the in-class changes work?
 
-`[TO FILL: for each of feedback 1 to 6, how many participants showed the success behavior, with one piece of evidence (session and quote).]`
-
-| #   | Change                                         | Worked for | Evidence |
-| --- | ---------------------------------------------- | ---------- | -------- |
-| 1   | Tappable plan cards                            | _ of _     |          |
-| 2   | Real inputs with errors under the field        | _ of _     |          |
-| 3   | Already joined state                           | _ of _     |          |
-| 4   | Feedback after actions                         | _ of _     |          |
-| 5   | Prominent Create a plan                        | _ of _     |          |
-| 6   | Separate Add to calendar and Message the group | _ of _     |          |
+| #   | Change                                         | Worked for | Evidence                                                                                                                                                                                                               |
+| --- | ---------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Tappable plan cards                            | 3 of 3     | Everyone's first tap in Task 1 was on a plan card, not a search for a button.                                                                                                                                          |
+| 2   | Real inputs with errors under the field        | 3 of 3     | Everyone signed up and filled the form without asking where to type, and fixed their error alone. The start time field was the exception that did not explain itself (P2, P3), fixed in 3.8.                           |
+| 3   | Already joined state                           | 3 of 3     | In Task 2 each opened their own joined plan and read "You're going" correctly; P3: "Good to see Leave plan, so joining was not forever." The pre-joined sample plan on a new account confused all three, fixed in 3.8. |
+| 4   | Feedback after actions                         | 3 of 3     | Each read the confirmation back after joining, making it weekly and posting. P1: "You're in! Okay done, that was quick." P2 on Plan posted: "I would've thought it didn't post" without the note about his filters.    |
+| 5   | Prominent Create a plan                        | 3 of 3     | Create a plan was the first tap of Task 3 for everyone. P2: "Create a plan, that button's everywhere."                                                                                                                 |
+| 6   | Separate Add to calendar and Message the group | 3 of 3     | All explained both buttons correctly right away. P1: "I'd probably do the calendar one first so I don't forget." P3: "The green one is the main one, I think."                                                         |
 
 ### 6.3 Problems found
 
-`[TO FILL: each problem once, the screen, which sessions it appeared in, a severity from 0 (not a problem) to 4 (blocker), and what we did about it.]`
+Severity from 0 (not a problem) to 4 (blocks the task).
+
+| Problem                                                                                                 | Screen                      | Sessions   | Severity | What we did                                                                              |
+| ------------------------------------------------------------------------------------------------------- | --------------------------- | ---------- | -------- | ---------------------------------------------------------------------------------------- |
+| The app assumed classes nobody entered: "shares your class", and Who can join set to My class (CS 5340) | Plan details, Create a plan | P1, P2, P3 | 3        | Fixed: classes asked at sign up, none by default, Who can join starts at Anyone          |
+| Typed start time lost AM or PM, with an unclear error                                                   | Create a plan               | P2, P3     | 3        | Fixed: pick the time from a list                                                         |
+| No way to make a plan weekly yourself; the plan page said "nothing else to do"                          | Plan details, My Groups     | P1, P2, P3 | 2        | Fixed: Make it weekly on the plan page, clearer empty state                              |
+| Campus days set without asking                                                                          | Sign up, Home               | P1, P2, P3 | 2        | Fixed: "When are you on campus?" step                                                    |
+| Example text in "Why meet?" looked filled in                                                            | Create a plan               | P1         | 2        | Fixed: examples start with "For example:"                                                |
+| A new account already "going" to a plan                                                                 | Home                        | P1, P2, P3 | 1        | Fixed: new accounts start with nothing joined                                            |
+| Join button below the fold                                                                              | Plan details                | P1, P2     | 1        | Fixed: Join stays in a bar at the bottom                                                 |
+| Unsure whether you can leave after joining                                                              | Plan details                | P3         | 1        | Fixed: "You can leave any time" under Join                                               |
+| "Weekly plan" and "weekly group" for one thing; idioms                                                  | Prompt, plan text           | P3         | 1        | Fixed: one term, idioms removed                                                          |
+| "1 plans found"; own avatar shown as "Y"                                                                | Home, You're in             | P2, P3     | 1        | Fixed                                                                                    |
+| Add to calendar does not say which calendar                                                             | You're in                   | P2         | 1        | Not changed: the next screen offers phone, Google and Outlook                            |
+| No preview or edit before posting a plan                                                                | Create a plan               | P2, P3     | 1        | Not changed: Plan posted repeats everything you posted; editing is future work           |
+| Cannot skip a week; unclear whether others must agree or how to stop a weekly group                     | My Groups, prompt           | P2, P3     | 1        | Future work                                                                              |
+| After making it weekly, Home showed "0 plans found" under his own Fitness filter                        | Home                        | P2         | 1        | Not changed: the count and filter chip explain it; showing groups on Home is future work |
+| The form is long on a phone                                                                             | Create a plan               | P1         | 1        | Not changed: every field is needed, and most are taps                                    |
+| Few plans in the late afternoon                                                                         | Home                        | P3         | 0        | Sample content only                                                                      |
 
 ### 6.4 Patterns
 
-`[TO FILL: two or three short paragraphs. What worked well, what confused people, anything that surprised us, and what participants said about whether they would use it on their campus days.]`
+**What worked.** The schedule-aware feed was the most liked part of the app for every participant: it showed only their Tuesday and Wednesday plans, and none of them needed the filter to find something. P1: "I didn't have to filter anything. And joining was like two taps." The confirmations, the weekly prompt and the clear difference between the two buttons on You're in all did their job, which tells us the six in-class changes worked.
+
+**What confused people.** Almost every problem came from the app guessing about the person: their days, their classes, and a plan they had supposedly joined. P2 summed it up: "I didn't know what it thought it knew about me." A smaller pattern was people wanting to act on their own instead of waiting for the app: making a plan weekly before the prompt, and checking whether they could leave or edit before committing. Both patterns led to the changes in 3.8.
+
+**Would they use it?** All three said yes or probably, and each tied it to their schedule. P1: "I'm only there two days and I don't know anyone yet. A lunch or gym thing at a set time is easier than trying to make friends in a class GroupMe." P3: "I drive more than one hour, I come only two days ... Lunch or coffee with 3 or 4 people is OK for me, not a big party." P2 was the most careful: "Maybe ... but only if it goes into my Google Calendar properly. I'm not going to check another app." His comment supports making the real calendar link a priority (section 7).
 
 ### 6.5 Limits of this test
 
-`[TO FILL and adjust.]` A small number of participants; classmates rather than a random sample of commuters; Task 2 simulated the end of a meetup with the facilitator panel; the sample data is fixed, so no participant saw a feed with real strangers' plans; and some sessions ran on a laptop rather than a phone.
+Three participants is a small number, and all three were on campus on the same two days as the task scenario, so we did not see how the feed works for other schedules. Task 2 simulated the end of a meetup with the facilitator panel, so we tested the prompt, not whether people would come back after a real meetup. The sample data is fixed, so nobody saw a busy feed of real strangers' plans. The changes in 3.8 were made after these sessions and have not been tested with new participants yet.
 
 ## 7. Future work
 
@@ -376,11 +429,11 @@ For each task: the outcome (success, needed help, or gave up), time on task and 
 - **Real calendar and reminders.** Outlook and Google are simulated; only the phone calendar file is real. Reminders would need notifications.
 - **Shared data.** Plans and messages live in each person's browser. A real version needs a server so people see each other's plans and messages.
 - **Safety tools.** Reporting and blocking, and hiding your profile from people outside your classes.
-- `[TO FILL: anything from testing we did not have time to fix.]`
+- **From our tests:** skip a week in a weekly group, say what happens for the other members and how to stop a group, edit a plan after posting it, show your weekly groups on Home, and more plans in the late afternoon for evening commuters.
 
 ## Appendix A: Test protocol
 
-**Before each participant.** Open the link with `?demo=1`, open the facilitator panel, reset all app data (everyone starts from the same sample data, with Coffee break at ISEC already joined), type the participant ID (P1 to P5), and close the panel. Start recording only after consent.
+**Before each participant.** Open the link with `?demo=1`, open the facilitator panel, reset all app data (everyone starts from the same sample data), type the participant ID (P1 to P5), and close the panel. Record the screen only if the participant agrees.
 
 **Welcome and consent (read out loud).** "Thanks for helping us. We are a team in CS 5340 designing an app that helps commuter and off-campus students meet people on the days they are on campus. We are testing the app, not you. There are no wrong answers, and if something is confusing, that is exactly what we need to find out. Please think out loud as you go. This is a prototype; nothing you type leaves this browser. Is it OK if we record the screen and your voice? We only use it for our class report, keep it in a private team folder, and will not use your name. You can stop at any time."
 
@@ -400,4 +453,4 @@ For each task: the outcome (success, needed help, or gave up), time on task and 
 
 **Wrap up.** What was the most confusing part? What did you like most? Would you use something like this on your campus days, and why? Is there anything you expected to do but could not?
 
-**After each participant.** Download the session log (time, taps and outcome per task) and save it and the recording to the team drive, never to the public repository.
+**After each participant.** Download the session log (time, taps and outcome per task) and keep it, and any recording, with the team, never in the public repository.

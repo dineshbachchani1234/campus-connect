@@ -73,6 +73,7 @@ Every screen below exists as a hand-drawn screen in our T3 paper prototype. Each
 | Splash / welcome              | `/`                       | Getting started  | Furqan   |
 | Sign up                       | `/signup`                 | Getting started  | Furqan   |
 | Log in                        | `/login`                  | Getting started  | Furqan   |
+| When are you on campus?       | `/setup`                  | Getting started  | Dinesh   |
 | Campus Plans (home feed)      | `/home`                   | Task 1           | Dinesh   |
 | Filter sheet                  | overlay on `/home`        | Task 1           | Dinesh   |
 | Plan details                  | `/plans/:planId`          | Task 1           | Saravjit |

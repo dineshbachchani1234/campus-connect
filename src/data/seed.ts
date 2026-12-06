@@ -71,7 +71,7 @@ export const SEED_PLANS: Plan[] = [
     durationMin: 45,
     hostId: 'skandhan',
     attendeeIds: ['skandhan', 'akash'],
-    reason: 'Quick lunch between classes, no pressure to talk shop',
+    reason: 'Quick lunch between classes, no need to talk about class',
     visibility: 'anyone',
     maxSize: 6,
     status: 'upcoming',
