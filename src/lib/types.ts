@@ -1,6 +1,6 @@
 // Shared data types. Every screen and the store use these.
 
-export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const
+export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const
 export type Day = (typeof DAYS)[number]
 
 export const TIME_WINDOWS = ['morning', 'afternoon', 'evening'] as const

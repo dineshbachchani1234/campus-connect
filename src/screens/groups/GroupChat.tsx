@@ -7,7 +7,7 @@ import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState } from '@/components/StateViews'
 import { Button } from '@/components/ui/button'
 import { usePlan } from '@/hooks/usePlan'
-import { formatTime, personById } from '@/lib/plans'
+import { formatTime, meLabel, personById } from '@/lib/plans'
 import type { Message } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { useAppStore, useIsJoined } from '@/store/useAppStore'
@@ -155,14 +155,14 @@ export function GroupChat() {
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
             onFocus={() => setTimeout(() => endRef.current?.scrollIntoView({ block: 'end' }), 300)}
-            placeholder="Message the group"
+            placeholder="Message the group..."
             rows={1}
             maxLength={MAX_LENGTH}
             enterKeyHint="send"
             autoComplete="off"
             className={cn(
               'field-sizing-content max-h-32 min-h-11 flex-1 resize-none rounded-xl border border-input bg-transparent px-3 py-2.5',
-              'text-base outline-none placeholder:text-muted-foreground',
+              'text-base outline-none placeholder:text-muted-foreground/65',
               'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
             )}
           />
@@ -177,7 +177,8 @@ export function GroupChat() {
 
 function ChatItem({ message, prev }: { message: Message; prev?: Message }) {
   const mine = message.authorId === 'me'
-  const name = mine ? 'You' : (personById(message.authorId)?.name ?? 'Student')
+  const myName = useAppStore((s) => s.user?.name)
+  const name = mine ? meLabel(myName) : (personById(message.authorId)?.name ?? 'Student')
   const newDay = !prev || dayKey(prev.at) !== dayKey(message.at)
   // Hide the name when the same person sends several messages in a row
   const showName = !mine && (newDay || prev?.authorId !== message.authorId)

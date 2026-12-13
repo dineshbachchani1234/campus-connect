@@ -24,7 +24,7 @@ export function PasswordInput({ className, ...props }: Omit<ComponentProps<'inpu
         type="button"
         variant="ghost"
         size="icon"
-        className="absolute top-0 right-0 text-muted-foreground hover:text-foreground"
+        className="absolute top-0 right-0 size-11 text-muted-foreground hover:text-foreground"
         aria-label="Show password"
         aria-pressed={visible}
         // Keep focus (and the phone keyboard) in the field while toggling

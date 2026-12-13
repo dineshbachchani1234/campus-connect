@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { LogOutIcon, ShieldCheckIcon } from 'lucide-react'
+import { CheckIcon, LogOutIcon, ShieldCheckIcon } from 'lucide-react'
 import { ClassListEditor } from '@/components/ClassListEditor'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -45,6 +45,10 @@ export function Profile() {
 
   const saveSchedule = () => {
     if (scheduleError) return
+    if (!scheduleChanged) {
+      toast.info('Nothing to save yet', { description: 'Change your days or times first.' })
+      return
+    }
     const ordered = DAYS.filter((d) => days.includes(d))
     updateProfile({ campusDays: ordered, timeWindows: TIME_WINDOWS.filter((t) => times.includes(t)) })
     toast.success(`Saved. Your feed now shows plans on ${ordered.join(', ')}.`)
@@ -75,79 +79,94 @@ export function Profile() {
   return (
     <>
       <ScreenHeader title="Profile" />
-      <Screen>
-        <div className="flex items-center gap-4">
-          <span
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-accent-foreground"
-            aria-hidden
-          >
-            {initials}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-lg font-semibold">{user.name}</p>
-            <p className="truncate text-sm text-muted-foreground">{user.email}</p>
-            <VerifiedBadge label="Verified Northeastern student" />
+      {/* Laptops: your schedule on the left, classes and account on the right */}
+      <Screen className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-4">
+            <span
+              className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-accent-foreground"
+              aria-hidden
+            >
+              {initials}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-lg font-semibold">{user.name}</p>
+              <p className="truncate text-sm text-muted-foreground">{user.email}</p>
+              <VerifiedBadge label="Verified Northeastern student" />
+            </div>
           </div>
-        </div>
 
-        <p className="text-sm text-muted-foreground">
-          {joinedCount} {joinedCount === 1 ? 'plan' : 'plans'} joined · {groupCount} weekly{' '}
-          {groupCount === 1 ? 'group' : 'groups'}
-        </p>
+          <p className="text-sm text-muted-foreground">
+            {joinedCount} {joinedCount === 1 ? 'plan' : 'plans'} joined · {groupCount} weekly{' '}
+            {groupCount === 1 ? 'group' : 'groups'}
+          </p>
 
-        <Card title="When you are on campus">
-          <p className="-mt-2 text-sm text-muted-foreground">Your Home feed starts with these days and hours.</p>
-          <ScheduleFields days={days} times={times} onDaysChange={setDays} onTimesChange={setTimes} />
-          {scheduleChanged && scheduleError && (
-            <p className="text-sm text-destructive" role="alert">
-              {scheduleError}
-            </p>
-          )}
-          <div className="flex gap-2">
-            <Button onClick={saveSchedule} disabled={!scheduleChanged || !!scheduleError} size="lg">
-              Save changes
-            </Button>
-            {scheduleChanged && (
-              <Button
-                variant="ghost"
-                size="lg"
-                onClick={() => {
-                  setDays(user.campusDays)
-                  setTimes(user.timeWindows)
-                }}
-              >
-                Cancel
-              </Button>
+          <Card title="When you are on campus">
+            <p className="-mt-2 text-sm text-muted-foreground">Your Home feed starts with these days and hours.</p>
+            <ScheduleFields days={days} times={times} onDaysChange={setDays} onTimesChange={setTimes} />
+            {scheduleChanged && scheduleError && (
+              <p className="text-sm text-destructive" role="alert">
+                {scheduleError}
+              </p>
             )}
-          </div>
-        </Card>
-
-        <Card title="Your classes">
-          <p className="-mt-2 text-sm text-muted-foreground">
-            We use these to show who shares a class with you. Only the course code is shown.
-          </p>
-          <ClassListEditor classes={user.classes} onAdd={addClass} onRemove={removeClass} />
-        </Card>
-
-        <div className="flex gap-3 rounded-xl border border-success/30 bg-success/5 p-4 text-sm">
-          <ShieldCheckIcon className="size-5 shrink-0 text-success" aria-hidden />
-          <p>
-            Only verified Northeastern students can see your plans. We never show where you live, just the campus spot
-            you pick for a plan.
-          </p>
+            {/* Feedback: Save changes has to stand out, so it is a full primary button that never looks greyed out */}
+            {scheduleChanged && !scheduleError && (
+              <p className="text-sm font-medium text-primary" role="status">
+                You have unsaved changes.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2 border-t pt-4">
+              <Button
+                onClick={saveSchedule}
+                disabled={!!scheduleError}
+                className="h-11 flex-1 px-6 text-base sm:flex-none"
+              >
+                <CheckIcon aria-hidden /> Save changes
+              </Button>
+              {scheduleChanged && (
+                <Button
+                  variant="outline"
+                  className="h-11 px-5 text-base"
+                  onClick={() => {
+                    setDays(user.campusDays)
+                    setTimes(user.timeWindows)
+                  }}
+                >
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </Card>
         </div>
 
-        <Button
-          variant="outline"
-          size="xl"
-          onClick={() => {
-            logOut()
-            toast.info('You are logged out')
-            navigate('/')
-          }}
-        >
-          <LogOutIcon /> Log out
-        </Button>
+        <div className="flex flex-col gap-4">
+          <Card title="Your classes">
+            <p className="-mt-2 text-sm text-muted-foreground">
+              We use these to show who shares a class with you. Only the course code is shown.
+            </p>
+            <ClassListEditor classes={user.classes} onAdd={addClass} onRemove={removeClass} />
+          </Card>
+
+          <div className="flex gap-3 rounded-xl border border-success/30 bg-success/5 p-4 text-sm">
+            <ShieldCheckIcon className="size-5 shrink-0 text-success" aria-hidden />
+            <p>
+              Only verified Northeastern students can see your plans. We never show where you live, just the campus spot
+              you pick for a plan.
+            </p>
+          </div>
+
+          <Button
+            variant="outline"
+            size="xl"
+            onClick={() => {
+              logOut()
+              toast.info('You are logged out')
+              navigate('/')
+            }}
+          >
+            <LogOutIcon /> Log out
+          </Button>
+        </div>
       </Screen>
     </>
   )

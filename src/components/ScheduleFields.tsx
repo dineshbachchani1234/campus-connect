@@ -1,3 +1,4 @@
+import { FieldLabelText } from '@/components/FieldLabel'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { DAY_NAME, TIME_WINDOW_LABEL } from '@/lib/plans'
 import { DAYS, TIME_WINDOWS, type Day, type TimeWindow } from '@/lib/types'
@@ -13,14 +14,18 @@ interface Props {
   onTimesChange: (times: TimeWindow[]) => void
   daysError?: string
   timesError?: string
+  /** Show the required asterisk on Days and Times */
+  required?: boolean
 }
 
 /** Campus days and times of day as chips. Used by Setup (after sign up) and Profile. */
-export function ScheduleFields({ days, times, onDaysChange, onTimesChange, daysError, timesError }: Props) {
+export function ScheduleFields({ days, times, onDaysChange, onTimesChange, daysError, timesError, required }: Props) {
   return (
     <>
       <fieldset className="grid gap-2" aria-describedby={daysError ? 'days-error' : undefined}>
-        <legend className="mb-1 text-sm font-medium">Days</legend>
+        <legend className="mb-1 text-sm font-medium">
+          <FieldLabelText required={required}>Days</FieldLabelText>
+        </legend>
         <ToggleGroup
           type="multiple"
           value={days}
@@ -40,7 +45,9 @@ export function ScheduleFields({ days, times, onDaysChange, onTimesChange, daysE
         )}
       </fieldset>
       <fieldset className="grid gap-2" aria-describedby={timesError ? 'times-error' : undefined}>
-        <legend className="mb-1 text-sm font-medium">Times</legend>
+        <legend className="mb-1 text-sm font-medium">
+          <FieldLabelText required={required}>Times</FieldLabelText>
+        </legend>
         <ToggleGroup
           type="multiple"
           value={times}

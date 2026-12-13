@@ -45,6 +45,17 @@ export function personById(id: string): Person | undefined {
   return PEOPLE.find((p) => p.id === id)
 }
 
+/** How the signed-in student is shown in lists: their first name, then "(You)" */
+export function meLabel(name: string | undefined): string {
+  const first = name?.trim().split(/\s+/)[0]
+  return first ? `${first} (You)` : 'You'
+}
+
+/** Puts the signed-in student first, so you see yourself at the top of who is going */
+export function meFirst(ids: string[]): string[] {
+  return ids.includes('me') ? ['me', ...ids.filter((id) => id !== 'me')] : ids
+}
+
 /** People going who share at least one class with the user */
 export function sharedClassmates(plan: Plan, user: CurrentUser): Person[] {
   return plan.attendeeIds
@@ -69,6 +80,8 @@ export const DAY_NAME: Record<Day, string> = {
   Wed: 'Wednesday',
   Thu: 'Thursday',
   Fri: 'Friday',
+  Sat: 'Saturday',
+  Sun: 'Sunday',
 }
 
 /** "My days: Tue, Wed · Daytime" style summary for the filter chip */

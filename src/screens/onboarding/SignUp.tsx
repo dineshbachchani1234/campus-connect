@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
+import { AuthLayout } from '@/components/AuthLayout'
+import { RequiredNote } from '@/components/FieldLabel'
 import { FormField, fieldInputClass } from '@/components/FormField'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Screen } from '@/components/Screen'
@@ -40,7 +42,7 @@ export function SignUp() {
   }
 
   return (
-    <>
+    <AuthLayout note="Takes a minute. Next, you pick the days you're on campus.">
       <ScreenHeader title="Create your account" back="/" />
       <Screen className="gap-6 pb-8">
         <p className="text-muted-foreground">
@@ -48,18 +50,20 @@ export function SignUp() {
         </p>
 
         <form noValidate onSubmit={onSubmit} className="grid gap-5">
-          <FormField label="Name" error={errorFor('name')}>
+          <RequiredNote />
+          <FormField label="Name" required error={errorFor('name')}>
             <Input
               {...field('name')}
               className={fieldInputClass}
               autoComplete="name"
               autoCapitalize="words"
-              placeholder="Your full name"
+              placeholder="e.g. Dinesh Bachchani"
             />
           </FormField>
 
           <FormField
             label="Northeastern email"
+            required
             hint="Use your Northeastern email so everyone here is a verified student."
             error={errorFor('email')}
           >
@@ -72,13 +76,14 @@ export function SignUp() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="name@northeastern.edu"
+              placeholder="e.g. name@northeastern.edu"
             />
           </FormField>
 
           {/* The hint updates as you type, so you know the password works before you leave the field */}
           <FormField
             label="Password"
+            required
             hint={
               passwordLongEnough
                 ? `${MIN_PASSWORD_LENGTH} or more characters. Looks good.`
@@ -115,6 +120,6 @@ export function SignUp() {
           </Link>
         </p>
       </Screen>
-    </>
+    </AuthLayout>
   )
 }

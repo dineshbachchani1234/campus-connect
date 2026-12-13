@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CheckIcon, ChevronRightIcon, ClockIcon, MapPinIcon } from 'lucide-react'
+import { CheckIcon, ChevronRightIcon, ClockIcon, CrownIcon, MapPinIcon } from 'lucide-react'
 import { AvatarStack } from '@/components/AvatarStack'
 import { Badge } from '@/components/ui/badge'
 import { ACTIVITY_LABEL, formatTime, isFull } from '@/lib/plans'
@@ -18,15 +18,18 @@ interface Props {
  */
 export function PlanCard({ plan, joined = false }: Props) {
   const full = isFull(plan) && !joined
+  // Feedback: plans you posted need to stand apart from the rest
+  const hosting = plan.hostId === 'me'
   return (
     <Link
       to={`/plans/${plan.id}`}
-      aria-label={`${plan.title} at ${plan.place}, ${plan.day} ${formatTime(plan.startTime)}, ${plan.attendeeIds.length} going${joined ? ', you are going' : ''}`}
+      aria-label={`${plan.title} at ${plan.place}, ${plan.day} ${formatTime(plan.startTime)}, ${plan.attendeeIds.length} going${hosting ? ', your plan' : joined ? ', you are going' : ''}`}
       className={cn(
         'group block rounded-xl border bg-card p-4 shadow-sm transition-all outline-none',
         'hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md',
         'focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0',
-        joined && 'border-success/50 bg-success/5',
+        joined && !hosting && 'border-success/50 bg-success/5',
+        hosting && 'border-l-4 border-primary/60 border-l-primary bg-primary/5',
       )}
     >
       <div className="flex items-start gap-3">
@@ -34,7 +37,12 @@ export function PlanCard({ plan, joined = false }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary">{ACTIVITY_LABEL[plan.activity]}</Badge>
             {plan.classTag && <Badge variant="outline">{plan.classTag}</Badge>}
-            {joined && (
+            {hosting && (
+              <Badge className="bg-primary text-primary-foreground">
+                <CrownIcon aria-hidden /> Your plan
+              </Badge>
+            )}
+            {joined && !hosting && (
               <Badge className="bg-success text-success-foreground">
                 <CheckIcon aria-hidden /> You're going
               </Badge>

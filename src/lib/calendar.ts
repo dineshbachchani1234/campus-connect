@@ -6,7 +6,8 @@ import type { Day, Plan } from '@/lib/types'
 /** The next date (today or later) that falls on this weekday, at the plan's start time */
 export function nextOccurrence(day: Day, hhmm: string, from = new Date()): Date {
   const [h, m] = hhmm.split(':').map(Number)
-  const target = DAYS.indexOf(day) + 1 // Mon = 1 ... Fri = 5, same as Date.getDay()
+  // Date.getDay() counts Sun = 0, Mon = 1 ... Sat = 6, and DAYS starts on Monday
+  const target = (DAYS.indexOf(day) + 1) % 7
   const date = new Date(from)
   date.setHours(h, m, 0, 0)
   let diff = (target - from.getDay() + 7) % 7

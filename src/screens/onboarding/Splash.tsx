@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router'
 import { BadgeCheckIcon, BookOpenIcon, CalendarDaysIcon, CoffeeIcon, DumbbellIcon, UsersIcon } from 'lucide-react'
+import { AuthLayout } from '@/components/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { useLongPress } from '@/hooks/useLongPress'
 import { useDemoMode } from '@/lib/demoMode'
@@ -36,39 +37,48 @@ export function Splash() {
   if (user) return <Navigate to="/home" replace />
 
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-14 pb-8 md:justify-center md:pt-8">
-      <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center md:flex-none">
-        <Illustration />
-        <div className="space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight select-none" {...longPress}>
-            Campus Connect
-          </h1>
-          <p className="text-lg text-muted-foreground">Find your people on campus.</p>
+    <AuthLayout>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pt-14 pb-8 md:max-w-none md:px-8 md:pt-10 md:pb-10">
+        <div className="flex flex-1 flex-col items-center justify-center gap-8 text-center md:flex-none md:items-start md:gap-3 md:text-left">
+          {/* On larger screens the brand panel shows the picture and the three points */}
+          <div className="md:hidden">
+            <Illustration />
+          </div>
+          <div className="space-y-2">
+            <h1 className="text-3xl font-semibold tracking-tight select-none" {...longPress}>
+              <span className="md:hidden">Campus Connect</span>
+              <span className="hidden md:inline">Welcome to Campus Connect</span>
+            </h1>
+            <p className="text-lg text-muted-foreground">
+              <span className="md:hidden">Find your people on campus.</span>
+              <span className="hidden md:inline">Create an account or log in to see plans on your campus days.</span>
+            </p>
+          </div>
+          <ul className="w-full max-w-xs space-y-3 text-left md:hidden">
+            <li className="flex items-start gap-3">
+              <CalendarDaysIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+              Plans only on the days you're on campus
+            </li>
+            <li className="flex items-start gap-3">
+              <UsersIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+              Small groups for studying, lunch or the gym
+            </li>
+            <li className="flex items-start gap-3">
+              <BadgeCheckIcon className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
+              Only verified Northeastern students
+            </li>
+          </ul>
         </div>
-        <ul className="w-full max-w-xs space-y-3 text-left">
-          <li className="flex items-start gap-3">
-            <CalendarDaysIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
-            Plans only on the days you're on campus
-          </li>
-          <li className="flex items-start gap-3">
-            <UsersIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
-            Small groups for studying, lunch or the gym
-          </li>
-          <li className="flex items-start gap-3">
-            <BadgeCheckIcon className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
-            Only verified Northeastern students
-          </li>
-        </ul>
-      </div>
 
-      <div className="grid gap-3 pt-8">
-        <Button size="xl" asChild>
-          <Link to="/signup">Get started</Link>
-        </Button>
-        <Button size="xl" variant="outline" asChild>
-          <Link to="/login">I already have an account</Link>
-        </Button>
-      </div>
-    </main>
+        <div className="grid gap-3 pt-8">
+          <Button size="xl" asChild>
+            <Link to="/signup">Get started</Link>
+          </Button>
+          <Button size="xl" variant="outline" asChild>
+            <Link to="/login">I already have an account</Link>
+          </Button>
+        </div>
+      </main>
+    </AuthLayout>
   )
 }
