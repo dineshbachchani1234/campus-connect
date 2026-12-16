@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/AuthLayout'
-import { RequiredNote } from '@/components/FieldLabel'
 import { FormField, fieldInputClass } from '@/components/FormField'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Screen } from '@/components/Screen'
@@ -50,7 +49,6 @@ export function SignUp() {
         </p>
 
         <form noValidate onSubmit={onSubmit} className="grid gap-5">
-          <RequiredNote />
           <FormField label="Name" required error={errorFor('name')}>
             <Input
               {...field('name')}

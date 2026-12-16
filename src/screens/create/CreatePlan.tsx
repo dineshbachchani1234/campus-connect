@@ -12,7 +12,7 @@ import {
   UtensilsIcon,
   type LucideIcon,
 } from 'lucide-react'
-import { FieldLabelText, RequiredNote } from '@/components/FieldLabel'
+import { FieldLabelText } from '@/components/FieldLabel'
 import { FormField, fieldInputClass } from '@/components/FormField'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -246,8 +246,6 @@ export function CreatePlan() {
         <p className="text-muted-foreground">Start something small. Others on campus that day can join.</p>
 
         <form noValidate onSubmit={onSubmit} className="grid gap-6">
-          <RequiredNote />
-
           <ChipField id="activity" label="Activity" required error={errorFor('activity')}>
             <ToggleGroup
               type="single"
