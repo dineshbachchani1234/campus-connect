@@ -76,7 +76,11 @@ function BrandPanel({ note }: { note?: string }) {
             </li>
           ))}
         </ul>
-        <SamplePlan />
+        {/* Labelled so nobody mistakes the sample card for a real plan they can open */}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold tracking-wide text-primary-foreground/75 uppercase">Example plan</p>
+          <SamplePlan />
+        </div>
       </div>
 
       <p className="relative text-sm text-primary-foreground/80">CS 5340 · Team 12, UX Trio</p>
