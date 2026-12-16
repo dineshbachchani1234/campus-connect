@@ -12,9 +12,13 @@ const POINTS = [
 function SamplePlan() {
   return (
     <div className="w-full max-w-sm rounded-2xl bg-white p-4 text-foreground shadow-xl ring-1 ring-black/5" aria-hidden>
-      <div className="mb-2 flex gap-2">
+      <div className="mb-2 flex items-center gap-2">
         <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium">Study</span>
         <span className="rounded-full border px-2 py-0.5 text-xs font-medium">CS 5340</span>
+        {/* So nobody mistakes the sample card for a real plan they can open */}
+        <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+          Example
+        </span>
       </div>
       <p className="font-semibold">
         Study group <span className="font-normal text-muted-foreground">at Snell Library</span>
@@ -76,11 +80,7 @@ function BrandPanel({ note }: { note?: string }) {
             </li>
           ))}
         </ul>
-        {/* Labelled so nobody mistakes the sample card for a real plan they can open */}
-        <div className="space-y-2">
-          <p className="text-xs font-semibold tracking-wide text-primary-foreground/75 uppercase">Example plan</p>
-          <SamplePlan />
-        </div>
+        <SamplePlan />
       </div>
 
       <p className="relative text-sm text-primary-foreground/80">CS 5340 · Team 12, UX Trio</p>
