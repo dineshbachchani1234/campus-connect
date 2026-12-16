@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { CalendarDaysIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react'
+import { CalendarDaysIcon, CalendarRangeIcon, ListIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { PlanCard } from '@/components/PlanCard'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { EmptyState, ErrorState } from '@/components/StateViews'
+import { WeekView } from '@/components/WeekView'
 import { Button } from '@/components/ui/button'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { DAY_NAME, describeFilters, filtersAreCustom, groupByDay } from '@/lib/plans'
 import { cn } from '@/lib/utils'
 import { useFeed } from '@/services/api'
@@ -35,6 +37,8 @@ export function HomeFeed() {
   const joinedPlanIds = useAppStore((s) => s.joinedPlanIds)
   const resetFilters = useAppStore((s) => s.resetFilters)
   const [filterOpen, setFilterOpen] = useState(false)
+  // List groups plans by day; Week lays them out as a calendar
+  const [view, setView] = useState<'list' | 'week'>('list')
 
   // Show the floating Create button only after the main one scrolls out of view
   const createRef = useRef<HTMLAnchorElement>(null)
@@ -88,11 +92,33 @@ export function HomeFeed() {
         }
       />
       <Screen>
-        <Button size="xl" asChild className="md:w-fit md:self-start md:px-6">
-          <Link to="/create" ref={createRef}>
-            <PlusIcon /> Create a plan
-          </Link>
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Button size="xl" asChild className="md:w-fit md:px-6">
+            <Link to="/create" ref={createRef}>
+              <PlusIcon /> Create a plan
+            </Link>
+          </Button>
+          <ToggleGroup
+            type="single"
+            value={view}
+            onValueChange={(v) => v && setView(v as 'list' | 'week')}
+            aria-label="How to show plans"
+            className="rounded-xl border bg-muted/50 p-1"
+          >
+            {[
+              { value: 'list', label: 'List', icon: ListIcon },
+              { value: 'week', label: 'Week', icon: CalendarRangeIcon },
+            ].map((o) => (
+              <ToggleGroupItem
+                key={o.value}
+                value={o.value}
+                className="h-9 rounded-lg px-3 data-[state=on]:bg-background data-[state=on]:shadow-sm"
+              >
+                <o.icon aria-hidden /> {o.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
 
         <div aria-live="polite" className="sr-only">
           {status === 'success' && `${plans.length} ${plans.length === 1 ? 'plan' : 'plans'} found`}
@@ -133,7 +159,12 @@ export function HomeFeed() {
           />
         )}
 
+        {status === 'success' && view === 'week' && plans.length > 0 && (
+          <WeekView plans={plans} joinedPlanIds={joinedPlanIds} campusDays={user?.campusDays ?? []} />
+        )}
+
         {status === 'success' &&
+          view === 'list' &&
           groups.map(({ day, plans: dayPlans }) => (
             <section key={day} aria-labelledby={`day-${day}`} className="grid gap-3">
               <h2 id={`day-${day}`} className="text-sm font-semibold text-muted-foreground">

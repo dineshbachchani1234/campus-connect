@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { matchPath, Outlet, useLocation } from 'react-router'
 import { BottomNav } from '@/components/BottomNav'
 import { DemoPanel } from '@/components/DemoPanel'
 import { SideNav } from '@/components/SideNav'
@@ -10,18 +10,27 @@ import { AfterMeetupPrompt } from '@/screens/groups/AfterMeetupPrompt'
 const NO_NAV = ['/', '/signup', '/login', '/setup']
 /** List screens that use the full width for a grid of cards */
 const WIDE = ['/home', '/groups']
+/** Forms and detail screens that switch to two columns on laptops */
+const MEDIUM = ['/create', '/plans/:id', '/plans/:id/joined', '/profile']
+
+function contentMaxFor(pathname: string, showNav: boolean) {
+  if (!showNav) return '28rem'
+  if (WIDE.includes(pathname)) return '72rem'
+  if (MEDIUM.some((pattern) => matchPath(pattern, pathname))) return '58rem'
+  return '42rem'
+}
 
 /**
  * Wraps every screen and adapts to the screen size:
  * - Phones (under 768px): full screen with the bottom tab bar.
  * - Tablets and laptops: a sidebar on the left and content centered at a readable width.
- *   Lists (Home, My Groups) go wide with a grid of cards; forms and details stay narrow.
+ *   Lists (Home, My Groups) go wide with a grid of cards; forms and details use two columns.
  * ScreenHeader and Screen read the width from --content-max.
  */
 export function AppShell() {
   const { pathname } = useLocation()
   const showNav = !NO_NAV.includes(pathname)
-  const contentMax = !showNav ? '28rem' : WIDE.includes(pathname) ? '72rem' : '42rem'
+  const contentMax = contentMaxFor(pathname, showNav)
   return (
     <div className="min-h-dvh bg-background md:flex">
       {showNav && <SideNav />}

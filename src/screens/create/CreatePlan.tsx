@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import {
   BookOpenIcon,
+  ClockIcon,
   CoffeeIcon,
   Dice5Icon,
   DumbbellIcon,
@@ -11,6 +12,7 @@ import {
   UtensilsIcon,
   type LucideIcon,
 } from 'lucide-react'
+import { FieldLabelText, RequiredNote } from '@/components/FieldLabel'
 import { FormField, fieldInputClass } from '@/components/FormField'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -18,7 +20,15 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useFormFields } from '@/hooks/useFormFields'
@@ -44,7 +54,7 @@ const TITLE_EXAMPLE: Record<Activity, string> = {
   games: 'Board games',
 }
 
-/** Campus spots people already use, offered as suggestions while typing */
+/** Campus spots people already use. Shown as chips under the field; tapping one fills it in. */
 const CAMPUS_SPOTS = [
   'Snell Library',
   'Curry Student Center',
@@ -68,6 +78,13 @@ const START_TIMES = Array.from({ length: (21 - 7) * 4 + 1 }, (_, i) => {
   const minutes = 7 * 60 + i * 15
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 })
+
+/** The time list in three labelled parts, so it is quicker to scan */
+const TIME_GROUPS = [
+  { label: 'Morning', times: START_TIMES.filter((t) => t < '12:00') },
+  { label: 'Afternoon', times: START_TIMES.filter((t) => t >= '12:00' && t < '17:00') },
+  { label: 'Evening', times: START_TIMES.filter((t) => t >= '17:00') },
+]
 
 /**
  * Same chip style as the Filter sheet and Profile, so a chosen chip looks the same everywhere.
@@ -93,15 +110,25 @@ function TimeSelect({ value, onChange, triggerRef, ...aria }: TimeSelectProps) {
       <SelectTrigger
         {...aria}
         ref={triggerRef}
-        className="h-11 w-44 px-3 text-base aria-invalid:ring-0 aria-invalid:focus-visible:ring-3 data-[size=default]:h-11"
+        className="h-11 w-full rounded-lg px-3 text-base aria-invalid:ring-0 aria-invalid:focus-visible:ring-3 data-placeholder:text-muted-foreground/65 data-[size=default]:h-11"
       >
-        <SelectValue placeholder="Pick a time" />
+        <span className="flex items-center gap-2">
+          <ClockIcon className="size-4 text-muted-foreground" aria-hidden />
+          <SelectValue placeholder="Pick a time" />
+        </span>
       </SelectTrigger>
-      <SelectContent position="popper" className="max-h-72">
-        {START_TIMES.map((t) => (
-          <SelectItem key={t} value={t} className="min-h-11 text-base">
-            {formatTime(t)}
-          </SelectItem>
+      <SelectContent position="popper" className="max-h-72 w-(--radix-select-trigger-width)">
+        {TIME_GROUPS.map((g) => (
+          <SelectGroup key={g.label}>
+            <SelectLabel className="sticky top-0 z-10 bg-popover px-2 py-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {g.label}
+            </SelectLabel>
+            {g.times.map((t) => (
+              <SelectItem key={t} value={t} className="min-h-11 text-base">
+                {formatTime(t)}
+              </SelectItem>
+            ))}
+          </SelectGroup>
         ))}
       </SelectContent>
     </Select>
@@ -109,10 +136,24 @@ function TimeSelect({ value, onChange, triggerRef, ...aria }: TimeSelectProps) {
 }
 
 /** A labelled set of chips where you pick one, with an error under it like FormField */
-function ChipField({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+function ChipField({
+  id,
+  label,
+  required,
+  error,
+  children,
+}: {
+  id: string
+  label: string
+  required?: boolean
+  error?: string
+  children: ReactNode
+}) {
   return (
     <fieldset className="grid gap-2" aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="mb-1.5 text-sm font-medium">{label}</legend>
+      <legend className="mb-1.5 text-sm font-medium">
+        <FieldLabelText required={required}>{label}</FieldLabelText>
+      </legend>
       {children}
       {error && (
         <p id={`${id}-error`} className="text-sm text-destructive" role="alert">
@@ -135,8 +176,6 @@ export function CreatePlan() {
 
   const classes = user?.classes ?? []
   const campusDays = sortDays(user?.campusDays ?? [])
-  const otherDays = DAYS.filter((d) => !campusDays.includes(d))
-  const [showAllDays, setShowAllDays] = useState(campusDays.length === 0)
 
   const { values, setValue, field, focusRef, errorFor, validate } = useFormFields(
     {
@@ -145,7 +184,8 @@ export function CreatePlan() {
       place: '',
       placeDetail: '',
       // Sensible defaults (Apple HIG entering-data): your first campus day, your first class, a small group
-      day: campusDays[0] ?? '',
+      // Days are kept as "Mon,Wed" because the form helper stores strings
+      days: campusDays[0] ?? '',
       startTime: '',
       reason: '',
       visibility: classes.length > 0 ? 'class' : 'anyone',
@@ -157,7 +197,7 @@ export function CreatePlan() {
       title: (v) => (v.trim() ? undefined : 'Give your plan a short name, like Study group.'),
       place: (v) => (v.trim() ? undefined : 'Add a campus spot, like Snell Library.'),
       placeDetail: () => undefined,
-      day: (v) => (v ? undefined : 'Pick a day.'),
+      days: (v) => (v ? undefined : 'Pick at least one day.'),
       startTime: (v) => (START_TIMES.includes(v) ? undefined : 'Pick a start time from the list.'),
       reason: (v) => (v.trim() ? undefined : 'Add one line on why, like Review for the midterm.'),
       visibility: () => undefined,
@@ -168,6 +208,8 @@ export function CreatePlan() {
 
   const activity = values.activity as Activity | ''
   const forClass = values.visibility === 'class'
+  const days = sortDays(values.days ? (values.days.split(',') as Day[]) : [])
+  const setDays = (next: Day[]) => setValue('days', sortDays(next).join(','))
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -175,21 +217,25 @@ export function CreatePlan() {
     setBusy(true)
     // Short pause so the button shows it is working, like a real post would
     setTimeout(() => {
-      const plan = createPlan({
-        title: values.title.trim(),
-        activity: activity as Activity,
-        place: values.place.trim(),
-        placeDetail: values.placeDetail.trim() || undefined,
-        day: values.day as Day,
-        startTime: values.startTime,
-        durationMin: 60,
-        reason: values.reason.trim(),
-        visibility: forClass ? 'class' : 'anyone',
-        classTag: forClass ? values.classTag : undefined,
-        maxSize: SIZES[values.size as Size].maxSize,
-      })
-      toast.success("Plan posted. You're going.")
-      navigate(`/create/posted/${plan.id}`, { replace: true })
+      // One plan per picked day, so each day has its own list of who is going
+      const posted = days.map((day) =>
+        createPlan({
+          title: values.title.trim(),
+          activity: activity as Activity,
+          place: values.place.trim(),
+          placeDetail: values.placeDetail.trim() || undefined,
+          day,
+          startTime: values.startTime,
+          durationMin: 60,
+          reason: values.reason.trim(),
+          visibility: forClass ? 'class' : 'anyone',
+          classTag: forClass ? values.classTag : undefined,
+          maxSize: SIZES[values.size as Size].maxSize,
+        }),
+      )
+      toast.success(posted.length > 1 ? `${posted.length} plans posted. You're going.` : "Plan posted. You're going.")
+      const more = posted.length > 1 ? `?days=${days.join(',')}` : ''
+      navigate(`/create/posted/${posted[0].id}${more}`, { replace: true })
     }, 700)
   }
 
@@ -200,7 +246,9 @@ export function CreatePlan() {
         <p className="text-muted-foreground">Start something small. Others on campus that day can join.</p>
 
         <form noValidate onSubmit={onSubmit} className="grid gap-6">
-          <ChipField id="activity" label="Activity" error={errorFor('activity')}>
+          <RequiredNote />
+
+          <ChipField id="activity" label="Activity" required error={errorFor('activity')}>
             <ToggleGroup
               type="single"
               value={values.activity}
@@ -219,85 +267,138 @@ export function CreatePlan() {
             </ToggleGroup>
           </ChipField>
 
-          <FormField label="What is the plan?" error={errorFor('title')}>
+          <FormField label="What is the plan?" required error={errorFor('title')}>
             <Input
               {...field('title')}
               className={fieldInputClass}
               maxLength={40}
               autoCapitalize="sentences"
-              placeholder={activity ? TITLE_EXAMPLE[activity] : 'Study group'}
+              placeholder={`e.g. ${activity ? TITLE_EXAMPLE[activity] : 'Study group'}`}
             />
           </FormField>
 
           <div className="grid gap-3">
-            <FormField label="Place on campus" hint="Pick a public campus spot." error={errorFor('place')}>
-              <Input
-                {...field('place')}
-                className={fieldInputClass}
-                list="campus-spots"
-                autoComplete="off"
-                placeholder="Snell Library"
-              />
-            </FormField>
-            <datalist id="campus-spots">
-              {CAMPUS_SPOTS.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
-            <FormField label="Where to find you (optional)">
-              <Input {...field('placeDetail')} className={fieldInputClass} placeholder="1st floor, near the cafe" />
-            </FormField>
+            <div className="grid gap-4 md:grid-cols-2">
+              <FormField label="Place on campus" required error={errorFor('place')}>
+                <Input
+                  {...field('place')}
+                  className={fieldInputClass}
+                  autoComplete="off"
+                  placeholder="e.g. Snell Library"
+                />
+              </FormField>
+              <FormField label="Where to find you" optional>
+                <Input
+                  {...field('placeDetail')}
+                  className={fieldInputClass}
+                  placeholder="e.g. 1st floor, near the cafe"
+                />
+              </FormField>
+            </div>
+            {/* Plain text field with suggestions as chips, so you can type any public spot */}
+            <div className="grid gap-2">
+              <p className="text-sm text-muted-foreground">Popular spots</p>
+              <div className="flex flex-wrap gap-2">
+                {CAMPUS_SPOTS.map((s) => (
+                  <Button
+                    key={s}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-pressed={values.place === s}
+                    className={cn(
+                      'h-9 rounded-full font-normal',
+                      values.place === s && 'border-primary bg-primary/10 text-primary hover:bg-primary/15',
+                    )}
+                    onClick={() => setValue('place', s)}
+                  >
+                    {s}
+                  </Button>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <ChipField id="day" label="Day" error={errorFor('day')}>
-            {/* Two rows that share one value: your campus days first, the rest only after "Show other days" */}
-            {[
-              { label: campusDays.length > 0 ? 'Your campus days' : undefined, days: campusDays },
-              { label: campusDays.length > 0 ? 'Other days' : undefined, days: showAllDays ? otherDays : [] },
-            ]
-              .filter((row) => row.days.length > 0)
-              .map((row, r) => (
-                <div key={r} className="grid gap-2">
-                  {row.label && <p className="text-sm text-muted-foreground">{row.label}</p>}
-                  <ToggleGroup
-                    type="single"
-                    value={values.day}
-                    onValueChange={(v) => v && setValue('day', v)}
-                    className="flex-wrap justify-start"
-                    aria-label={row.label ?? 'Day'}
-                  >
-                    {row.days.map((d, i) => (
-                      <ToggleGroupItem
-                        key={d}
-                        value={d}
-                        className={chip}
-                        aria-label={DAY_NAME[d]}
-                        ref={r === 0 && i === 0 ? focusRef('day') : undefined}
-                      >
-                        {d}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                </div>
+          <ChipField id="days" label="Days" required error={errorFor('days')}>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <p className="text-sm text-muted-foreground">
+                Pick one or more. We post one plan for each day.
+                {campusDays.length > 0 && ' A dot marks your campus days.'}
+              </p>
+              <div className="flex gap-3">
+                {campusDays.length > 0 && (
+                  <Button type="button" variant="link" className="h-9 px-0" onClick={() => setDays(campusDays)}>
+                    My campus days
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-9 px-0"
+                  onClick={() => setDays(days.length === DAYS.length ? [] : [...DAYS])}
+                >
+                  {days.length === DAYS.length ? 'Clear all' : 'Select all'}
+                </Button>
+              </div>
+            </div>
+            <ToggleGroup
+              type="multiple"
+              value={days}
+              onValueChange={(v) => setDays(v as Day[])}
+              className="flex-wrap justify-start"
+              aria-label="Days"
+            >
+              {DAYS.map((d, i) => (
+                <ToggleGroupItem
+                  key={d}
+                  value={d}
+                  className={cn(chip, 'relative min-w-16')}
+                  aria-label={campusDays.includes(d) ? `${DAY_NAME[d]}, one of your campus days` : DAY_NAME[d]}
+                  ref={i === 0 ? focusRef('days') : undefined}
+                >
+                  {d}
+                  {campusDays.includes(d) && (
+                    <span className="absolute top-1.5 right-2.5 size-1.5 rounded-full bg-current" aria-hidden />
+                  )}
+                </ToggleGroupItem>
               ))}
-            {!showAllDays && otherDays.length > 0 && (
-              <Button type="button" variant="link" className="h-11 w-fit px-0" onClick={() => setShowAllDays(true)}>
-                Show other days
-              </Button>
-            )}
+            </ToggleGroup>
           </ChipField>
 
-          {/* A list instead of typing, so the time is always complete (no missing AM or PM) */}
-          <FormField label="Start time" hint="Plans last about an hour." error={errorFor('startTime')}>
-            <TimeSelect
-              value={values.startTime}
-              onChange={(v) => setValue('startTime', v)}
-              triggerRef={focusRef('startTime')}
-            />
-          </FormField>
+          <div className="grid gap-6 md:grid-cols-2 md:gap-4">
+            {/* A list instead of typing, so the time is always complete (no missing AM or PM) */}
+            <FormField label="Start time" required hint="Plans last about an hour." error={errorFor('startTime')}>
+              <TimeSelect
+                value={values.startTime}
+                onChange={(v) => setValue('startTime', v)}
+                triggerRef={focusRef('startTime')}
+              />
+            </FormField>
+
+            <ChipField id="size" label="Group size">
+              <ToggleGroup
+                type="single"
+                value={values.size}
+                onValueChange={(v) => v && setValue('size', v)}
+                className="flex-wrap justify-start"
+              >
+                {(Object.keys(SIZES) as Size[]).map((s) => (
+                  <ToggleGroupItem
+                    key={s}
+                    value={s}
+                    className={chip}
+                    aria-label={`${SIZES[s].label}, ${SIZES[s].hint}`}
+                  >
+                    {SIZES[s].label} <span className="font-normal">· {SIZES[s].hint}</span>
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </ChipField>
+          </div>
 
           <FormField
             label="Why meet?"
+            required
             hint={`${values.reason.length} of ${REASON_MAX} characters`}
             error={errorFor('reason')}
           >
@@ -305,7 +406,7 @@ export function CreatePlan() {
               {...field('reason')}
               className="min-h-20 aria-invalid:ring-0 aria-invalid:focus-visible:ring-3 md:text-base"
               maxLength={REASON_MAX}
-              placeholder="For example: review for the midterm together"
+              placeholder="e.g. Review for the midterm together"
             />
           </FormField>
 
@@ -365,30 +466,16 @@ export function CreatePlan() {
             )}
           </fieldset>
 
-          <ChipField id="size" label="Group size">
-            <ToggleGroup
-              type="single"
-              value={values.size}
-              onValueChange={(v) => v && setValue('size', v)}
-              className="flex-wrap justify-start"
-            >
-              {(Object.keys(SIZES) as Size[]).map((s) => (
-                <ToggleGroupItem key={s} value={s} className={chip} aria-label={`${SIZES[s].label}, ${SIZES[s].hint}`}>
-                  {SIZES[s].label} <span className="font-normal">· {SIZES[s].hint}</span>
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </ChipField>
-
-          <div className="space-y-2 pt-2">
+          <div className="flex flex-col gap-2 pt-2 md:items-center">
             <Button
               type="submit"
               size="xl"
+              className="md:w-72"
               loading={busy}
               // Keep focus in the field on press, so an error appearing on blur cannot push the button away mid-click
               onMouseDown={(e) => e.preventDefault()}
             >
-              {busy ? 'Posting your plan' : 'Post plan'}
+              {busy ? 'Posting your plan' : days.length > 1 ? `Post ${days.length} plans` : 'Post plan'}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
               You'll be going, and others can join right away.

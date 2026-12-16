@@ -6,6 +6,7 @@ import {
   CalendarPlusIcon,
   CheckCircle2Icon,
   ClockIcon,
+  CrownIcon,
   MapPinIcon,
   MessageCircleIcon,
   RepeatIcon,
@@ -29,17 +30,18 @@ import {
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { usePlan } from '@/hooks/usePlan'
-import { ACTIVITY_LABEL, endTime, formatTime, isFull, personById, sharedClassmates } from '@/lib/plans'
-import type { Day } from '@/lib/types'
+import {
+  ACTIVITY_LABEL,
+  DAY_NAME,
+  endTime,
+  formatTime,
+  isFull,
+  meFirst,
+  meLabel,
+  personById,
+  sharedClassmates,
+} from '@/lib/plans'
 import { useAppStore, useIsJoined } from '@/store/useAppStore'
-
-const DAY_NAME: Record<Day, string> = {
-  Mon: 'Monday',
-  Tue: 'Tuesday',
-  Wed: 'Wednesday',
-  Thu: 'Thursday',
-  Fri: 'Friday',
-}
 
 // T3 sheet 2: plan name, time and place, who is going, why meet, Join. Owner: Saravjit.
 // Feedback #3: already enrolled state. Feedback #4: confirmation on join.
@@ -73,8 +75,9 @@ export function PlanDetails() {
     )
   }
 
-  // Make sure "you" show up in the list once you have joined
-  const goingIds = joined && !plan.attendeeIds.includes('me') ? [...plan.attendeeIds, 'me'] : plan.attendeeIds
+  // Once you have joined you are in the list, and always at the top
+  const goingIds = meFirst(joined && !plan.attendeeIds.includes('me') ? [...plan.attendeeIds, 'me'] : plan.attendeeIds)
+  const me = meLabel(user?.name)
   const full = isFull(plan) && !joined
   const spotsLeft = Math.max(plan.maxSize - goingIds.length, 0)
   const host = plan.hostId === 'me' ? null : personById(plan.hostId)
@@ -101,114 +104,160 @@ export function PlanDetails() {
     toast(`You left ${plan.title}`, { description: 'You can join again any time there is a spot.' })
   }
 
+  const joinPanel = (
+    <>
+      {full ? (
+        <>
+          <Button size="xl" disabled>
+            This plan is full
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            All {plan.maxSize} spots are taken.{' '}
+            <Link
+              to="/create"
+              className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              Create your own plan
+            </Link>
+          </p>
+        </>
+      ) : (
+        <>
+          <Button size="xl" onClick={handleJoin}>
+            Join this plan
+          </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Only verified Northeastern students can see and join plans. You can leave any time.
+          </p>
+        </>
+      )}
+    </>
+  )
+
   return (
     <>
       <ScreenHeader title="Plan details" back="/home" />
-      <Screen className="gap-5 pb-8">
-        {/* Title block */}
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{ACTIVITY_LABEL[plan.activity]}</Badge>
-            {plan.classTag && <Badge variant="outline">{plan.classTag}</Badge>}
-            {joined && (
-              <Badge className="bg-success text-success-foreground">
-                <CheckCircle2Icon aria-hidden /> You're going
-              </Badge>
+      {/* Laptops: details on the left, what you can do on the right, so nothing stretches across the screen */}
+      <Screen className="gap-5 pb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
+        <div className="flex min-w-0 flex-col gap-5">
+          {/* Title block */}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary">{ACTIVITY_LABEL[plan.activity]}</Badge>
+              {plan.classTag && <Badge variant="outline">{plan.classTag}</Badge>}
+              {isHost && (
+                <Badge className="bg-primary text-primary-foreground">
+                  <CrownIcon aria-hidden /> You're hosting
+                </Badge>
+              )}
+              {joined && !isHost && (
+                <Badge className="bg-success text-success-foreground">
+                  <CheckCircle2Icon aria-hidden /> You're going
+                </Badge>
+              )}
+              {full && <Badge variant="destructive">Full</Badge>}
+            </div>
+            <h2 className="text-2xl leading-tight font-semibold">
+              {plan.title} <span className="font-normal text-muted-foreground">at {plan.place}</span>
+            </h2>
+            <ul className="space-y-2 text-sm">
+              <li className="flex items-start gap-2">
+                <ClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <span>
+                  <span className="font-medium">{DAY_NAME[plan.day]}</span>, {formatTime(plan.startTime)} to{' '}
+                  {endTime(plan.startTime, plan.durationMin)}
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MapPinIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <span>
+                  <span className="font-medium">{plan.place}</span>
+                  {plan.placeDetail && <span className="text-muted-foreground">, {plan.placeDetail}</span>}
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <UsersIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <span>
+                  Hosted by <span className="font-medium">{isHost ? me : (host?.name ?? 'a student')}</span> ·{' '}
+                  {goingIds.length} of {plan.maxSize} spots
+                  {spotsLeft > 0 && <span className="text-muted-foreground"> ({spotsLeft} left)</span>}
+                </span>
+              </li>
+            </ul>
+          </section>
+
+          <Separator />
+
+          {/* Who's going (design principle 2: show who is going before you commit) */}
+          <section aria-labelledby="whos-going" className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 id="whos-going" className="font-semibold">
+                Who's going ({goingIds.length})
+              </h3>
+              <AvatarStack ids={goingIds} max={5} />
+            </div>
+            {classmates.length > 0 && (
+              <p className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
+                <BookOpenIcon className="size-4" aria-hidden />
+                {classmates.length === 1
+                  ? `${classmates[0].name} shares your class`
+                  : `${classmates.length} share your class`}
+              </p>
             )}
-            {full && <Badge variant="destructive">Full</Badge>}
-          </div>
-          <h2 className="text-2xl leading-tight font-semibold">
-            {plan.title} <span className="font-normal text-muted-foreground">at {plan.place}</span>
-          </h2>
-          <ul className="space-y-2 text-sm">
-            <li className="flex items-start gap-2">
-              <ClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span>
-                <span className="font-medium">{DAY_NAME[plan.day]}</span>, {formatTime(plan.startTime)} to{' '}
-                {endTime(plan.startTime, plan.durationMin)}
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <MapPinIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span>
-                <span className="font-medium">{plan.place}</span>
-                {plan.placeDetail && <span className="text-muted-foreground">, {plan.placeDetail}</span>}
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <UsersIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span>
-                Hosted by <span className="font-medium">{isHost ? 'you' : (host?.name ?? 'a student')}</span> ·{' '}
-                {goingIds.length} of {plan.maxSize} spots
-                {spotsLeft > 0 && <span className="text-muted-foreground"> ({spotsLeft} left)</span>}
-              </span>
-            </li>
-          </ul>
-        </section>
-
-        <Separator />
-
-        {/* Who's going (design principle 2: show who is going before you commit) */}
-        <section aria-labelledby="whos-going" className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 id="whos-going" className="font-semibold">
-              Who's going ({goingIds.length})
-            </h3>
-            <AvatarStack ids={goingIds} max={5} />
-          </div>
-          {classmates.length > 0 && (
-            <p className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm text-accent-foreground">
-              <BookOpenIcon className="size-4" aria-hidden />
-              {classmates.length === 1
-                ? `${classmates[0].name} shares your class`
-                : `${classmates.length} share your class`}
-            </p>
-          )}
-          <ul className="divide-y rounded-xl border">
-            {goingIds.map((id) => {
-              if (id === 'me') {
+            <ul className="divide-y rounded-xl border">
+              {goingIds.map((id) => {
+                if (id === 'me') {
+                  return (
+                    <li key={id} className="flex items-center justify-between gap-2 bg-primary/5 px-3 py-2.5">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium">{me}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {isHost ? 'You posted this plan' : "You're going"}
+                        </p>
+                      </div>
+                      {isHost && <Badge variant="outline">Host</Badge>}
+                    </li>
+                  )
+                }
+                const person = personById(id)
+                if (!person) return null
+                const shared = classmates.some((c) => c.id === id)
                 return (
                   <li key={id} className="flex items-center justify-between gap-2 px-3 py-2.5">
-                    <span className="font-medium">You</span>
-                    {isHost && <Badge variant="outline">Host</Badge>}
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">
+                        {person.name}{' '}
+                        {person.pronouns && (
+                          <span className="text-sm font-normal text-muted-foreground">({person.pronouns})</span>
+                        )}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {person.program}
+                        {shared && ' · shares your class'}
+                      </p>
+                      {person.verified && <VerifiedBadge />}
+                    </div>
+                    {id === plan.hostId && <Badge variant="outline">Host</Badge>}
                   </li>
                 )
-              }
-              const person = personById(id)
-              if (!person) return null
-              const shared = classmates.some((c) => c.id === id)
-              return (
-                <li key={id} className="flex items-center justify-between gap-2 px-3 py-2.5">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">
-                      {person.name}{' '}
-                      {person.pronouns && (
-                        <span className="text-sm font-normal text-muted-foreground">({person.pronouns})</span>
-                      )}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {person.program}
-                      {shared && ' · shares your class'}
-                    </p>
-                    {person.verified && <VerifiedBadge />}
-                  </div>
-                  {id === plan.hostId && <Badge variant="outline">Host</Badge>}
-                </li>
-              )
-            })}
-          </ul>
-        </section>
+              })}
+            </ul>
+          </section>
 
-        {/* Why meet */}
-        <section aria-labelledby="why-meet" className="space-y-2">
-          <h3 id="why-meet" className="font-semibold">
-            Why meet
-          </h3>
-          <p className="rounded-xl bg-muted px-4 py-3 text-sm leading-relaxed">{plan.reason}</p>
-        </section>
+          {/* Why meet */}
+          <section aria-labelledby="why-meet" className="space-y-2">
+            <h3 id="why-meet" className="font-semibold">
+              Why meet
+            </h3>
+            <p className="rounded-xl bg-muted px-4 py-3 text-sm leading-relaxed">{plan.reason}</p>
+          </section>
+        </div>
 
-        {/* What you can do once you have joined */}
-        <section aria-live="polite" className="space-y-3">
+        {/* What you can do: join, or once joined calendar, chat and weekly */}
+        <aside aria-live="polite" className="space-y-3 lg:sticky lg:top-20">
+          {!joined && (
+            <div className="hidden space-y-2 rounded-xl border bg-card p-4 shadow-sm lg:block">{joinPanel}</div>
+          )}
           {joined ? (
             // Feedback #3: a clear "already enrolled" state instead of a second Join button
             <>
@@ -276,39 +325,13 @@ export function PlanDetails() {
               )}
             </>
           ) : null}
-        </section>
+        </aside>
       </Screen>
 
-      {/* Join stays in reach without scrolling: a bar above the tabs on phones, at the bottom of the column on laptops */}
+      {/* Join stays in reach without scrolling: a bar above the tabs on phones and tablets, in the side panel on laptops */}
       {!joined && (
-        <div className="sticky bottom-[calc(3.5rem+1px)] z-10 border-t bg-background/95 backdrop-blur md:bottom-0">
-          <div className="mx-auto w-full max-w-(--content-max) space-y-2 px-4 py-3 md:px-8">
-            {full ? (
-              <>
-                <Button size="xl" disabled>
-                  This plan is full
-                </Button>
-                <p className="text-center text-sm text-muted-foreground">
-                  All {plan.maxSize} spots are taken.{' '}
-                  <Link
-                    to="/create"
-                    className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    Create your own plan
-                  </Link>
-                </p>
-              </>
-            ) : (
-              <>
-                <Button size="xl" onClick={handleJoin}>
-                  Join this plan
-                </Button>
-                <p className="text-center text-xs text-muted-foreground">
-                  Only verified Northeastern students can see and join plans. You can leave any time.
-                </p>
-              </>
-            )}
-          </div>
+        <div className="sticky bottom-[calc(3.5rem+1px)] z-10 border-t bg-background/95 backdrop-blur md:bottom-0 lg:hidden">
+          <div className="mx-auto w-full max-w-(--content-max) space-y-2 px-4 py-3 md:px-8">{joinPanel}</div>
         </div>
       )}
 

@@ -64,7 +64,7 @@ export function ClassListEditor({ classes, onAdd, onRemove }: Props) {
           <FormField label="Add a class" error={error}>
             <Input
               className="h-11 md:text-base"
-              placeholder="CS 5340"
+              placeholder="e.g. CS 5340"
               value={input}
               autoCapitalize="characters"
               onChange={(e) => {

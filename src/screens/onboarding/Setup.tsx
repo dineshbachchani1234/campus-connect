@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import { AuthLayout } from '@/components/AuthLayout'
 import { ClassListEditor } from '@/components/ClassListEditor'
+import { FieldLabelText, RequiredNote } from '@/components/FieldLabel'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { ScheduleFields } from '@/components/ScheduleFields'
@@ -38,7 +40,7 @@ export function Setup() {
   }
 
   return (
-    <>
+    <AuthLayout width="lg" note="Last step. We use your days to show plans that fit your schedule.">
       <ScreenHeader title="When are you on campus?" />
       <Screen className="gap-6 pb-8">
         <p className="text-muted-foreground">
@@ -46,6 +48,7 @@ export function Setup() {
         </p>
 
         <form noValidate onSubmit={onSubmit} className="grid gap-6">
+          <RequiredNote />
           <section className="grid gap-4" aria-label="Campus days and times">
             <ScheduleFields
               days={days}
@@ -54,12 +57,13 @@ export function Setup() {
               onTimesChange={setTimes}
               daysError={daysError}
               timesError={timesError}
+              required
             />
           </section>
 
           <section className="grid gap-2" aria-labelledby="setup-classes">
             <h2 id="setup-classes" className="text-sm font-medium">
-              Your classes (optional)
+              <FieldLabelText optional>Your classes</FieldLabelText>
             </h2>
             <p className="text-sm text-muted-foreground">We use these to show who shares a class with you.</p>
             <ClassListEditor
@@ -74,6 +78,6 @@ export function Setup() {
           </Button>
         </form>
       </Screen>
-    </>
+    </AuthLayout>
   )
 }

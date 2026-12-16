@@ -133,7 +133,8 @@ export const useAppStore = create<AppState>()(
       createPlan: (input) => {
         const plan: Plan = {
           ...input,
-          id: `plan-${Date.now()}`,
+          // Several plans can be posted at once (one per day), so add a random part to keep ids unique
+          id: `plan-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           hostId: 'me',
           attendeeIds: ['me'],
           status: 'upcoming',
@@ -192,10 +193,11 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'campus-connect-v1',
-      // Version 2 replaced the sample students with our team's names, version 3 added a full plan and
-      // version 4 changed what a new account starts with. Older saved data would miss these, so start
+      // Version 2 replaced the sample students with our team's names, version 3 added a full plan,
+      // version 4 changed what a new account starts with and version 5 added weekends and a Saturday
+      // plan. Older saved data would miss these, so start
       // fresh (signed out, sample data) instead of migrating it.
-      version: 4,
+      version: 5,
       migrate: () => ({ user: null, ...freshData() }) as unknown as AppState,
     },
   ),

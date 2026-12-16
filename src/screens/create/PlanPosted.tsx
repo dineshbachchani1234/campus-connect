@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { ClockIcon, GlobeIcon, InfoIcon, LockIcon, MapPinIcon, PartyPopperIcon, UsersIcon } from 'lucide-react'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { usePlan } from '@/hooks/usePlan'
 import { ACTIVITY_LABEL, DAY_NAME, endTime, formatTime, matchesFilters } from '@/lib/plans'
+import { DAYS, type Day } from '@/lib/types'
 import { useAppStore } from '@/store/useAppStore'
 
 // T3 sheet 3: summary, who can see it, View plan, Back to home. Owner: Furqan.
@@ -15,6 +16,9 @@ import { useAppStore } from '@/store/useAppStore'
 export function PlanPosted() {
   const { plan } = usePlan()
   const filters = useAppStore((s) => s.filters)
+  // Create a plan adds ?days=Mon,Wed when one plan was posted for each of several days
+  const [params] = useSearchParams()
+  const postedDays = (params.get('days') ?? '').split(',').filter((d): d is Day => DAYS.includes(d as Day))
 
   if (!plan) {
     return (
@@ -46,8 +50,14 @@ export function PlanPosted() {
           <span className="flex size-16 items-center justify-center rounded-full bg-success/15 text-success">
             <PartyPopperIcon className="size-8" aria-hidden />
           </span>
-          <h2 className="text-2xl font-semibold">Your plan is up!</h2>
-          <p className="text-muted-foreground">You're going. Others can join until it fills up.</p>
+          <h2 className="text-2xl font-semibold">
+            {postedDays.length > 1 ? `Your ${postedDays.length} plans are up!` : 'Your plan is up!'}
+          </h2>
+          <p className="text-muted-foreground">
+            {postedDays.length > 1
+              ? `One for each day: ${postedDays.map((d) => DAY_NAME[d]).join(', ')}. You're going to all of them.`
+              : "You're going. Others can join until it fills up."}
+          </p>
         </section>
 
         {/* Summary card */}
@@ -62,7 +72,8 @@ export function PlanPosted() {
           <ul className="space-y-1.5 text-sm">
             <li className="flex items-start gap-2">
               <ClockIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-              {DAY_NAME[plan.day]}, {formatTime(plan.startTime)} to {endTime(plan.startTime, plan.durationMin)}
+              {postedDays.length > 1 ? postedDays.join(', ') : DAY_NAME[plan.day]}, {formatTime(plan.startTime)} to{' '}
+              {endTime(plan.startTime, plan.durationMin)}
             </li>
             <li className="flex items-start gap-2">
               <MapPinIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -93,9 +104,11 @@ export function PlanPosted() {
           </p>
         )}
 
-        <div className="mt-auto grid gap-3">
+        <div className="mt-auto grid gap-3 md:mt-2">
           <Button size="xl" asChild>
-            <Link to={`/plans/${plan.id}`}>View plan</Link>
+            <Link to={`/plans/${plan.id}`}>
+              {postedDays.length > 1 ? `View the ${DAY_NAME[plan.day]} plan` : 'View plan'}
+            </Link>
           </Button>
           <Button size="xl" variant="outline" asChild>
             <Link to="/home">Back to Campus Plans</Link>
