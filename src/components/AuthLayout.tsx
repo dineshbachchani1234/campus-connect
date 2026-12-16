@@ -82,8 +82,6 @@ function BrandPanel({ note }: { note?: string }) {
         </ul>
         <SamplePlan />
       </div>
-
-      <p className="relative text-sm text-primary-foreground/80">CS 5340 · Team 12, UX Trio</p>
     </aside>
   )
 }

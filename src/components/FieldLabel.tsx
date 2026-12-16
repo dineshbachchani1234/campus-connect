@@ -27,16 +27,3 @@ export function FieldLabelText({
     </span>
   )
 }
-
-/** One line at the top of a form that explains the asterisk */
-export function RequiredNote() {
-  return (
-    <p className="text-sm text-muted-foreground">
-      Fields marked with{' '}
-      <span className="text-destructive" aria-hidden>
-        *
-      </span>
-      <span className="sr-only">an asterisk</span> are required.
-    </p>
-  )
-}

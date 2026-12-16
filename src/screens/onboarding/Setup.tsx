@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { AuthLayout } from '@/components/AuthLayout'
 import { ClassListEditor } from '@/components/ClassListEditor'
-import { FieldLabelText, RequiredNote } from '@/components/FieldLabel'
+import { FieldLabelText } from '@/components/FieldLabel'
 import { Screen } from '@/components/Screen'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { ScheduleFields } from '@/components/ScheduleFields'
@@ -48,7 +48,6 @@ export function Setup() {
         </p>
 
         <form noValidate onSubmit={onSubmit} className="grid gap-6">
-          <RequiredNote />
           <section className="grid gap-4" aria-label="Campus days and times">
             <ScheduleFields
               days={days}

@@ -2,7 +2,6 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { AuthLayout } from '@/components/AuthLayout'
-import { RequiredNote } from '@/components/FieldLabel'
 import { FormField, fieldInputClass } from '@/components/FormField'
 import { PasswordInput } from '@/components/PasswordInput'
 import { Screen } from '@/components/Screen'
@@ -56,7 +55,6 @@ export function LogIn() {
         <p className="text-muted-foreground">Log in with your Northeastern email.</p>
 
         <form noValidate onSubmit={onSubmit} className="grid gap-5">
-          <RequiredNote />
           <FormField label="Northeastern email" required error={errors.email}>
             <Input
               ref={emailRef}
