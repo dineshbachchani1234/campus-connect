@@ -144,7 +144,7 @@ export function GroupChat() {
         onSubmit={send}
         className="sticky bottom-[calc(3.5rem+1px)] z-10 border-t bg-background px-4 py-3 md:bottom-0 md:px-8"
       >
-        <div className="mx-auto flex w-full max-w-[calc(var(--content-max)-4rem)] items-end gap-2">
+        <div className="flex w-full max-w-[calc(var(--content-max)-4rem)] items-end gap-2">
           <label htmlFor="chat-input" className="sr-only">
             Message the group
           </label>

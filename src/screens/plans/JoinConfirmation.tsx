@@ -51,11 +51,11 @@ export function JoinConfirmation() {
     <>
       <ScreenHeader title="You're in!" back={`/plans/${plan.id}`} />
       {/* Tablets and laptops: the plan on the left, what to do next on the right */}
-      <Screen className="gap-6 pb-8 md:grid md:grid-cols-2 md:items-start md:gap-x-10 md:gap-y-6">
+      <Screen className="gap-6 pb-8 lg:grid lg:grid-cols-2 lg:content-start lg:items-start lg:gap-x-10 lg:gap-y-6">
         <div className="flex flex-col gap-6">
           {/* Success moment */}
           <section
-            className="flex flex-col items-center gap-3 pt-4 text-center md:items-start md:pt-0 md:text-left"
+            className="flex flex-col items-center gap-3 pt-4 text-center lg:items-start lg:pt-0 lg:text-left"
             role="status"
           >
             <span className="flex size-16 items-center justify-center rounded-full bg-success/15 text-success">
@@ -93,7 +93,7 @@ export function JoinConfirmation() {
         </div>
 
         {/* Feedback #6: two clearly different actions, with space and a line saying what each does */}
-        <section aria-label="Next steps" className="space-y-5 md:rounded-xl md:border md:p-5">
+        <section aria-label="Next steps" className="space-y-5 lg:rounded-xl lg:border lg:p-5">
           <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">What's next</h3>
           <div className="space-y-2">
             <Button size="xl" asChild>
@@ -113,7 +113,7 @@ export function JoinConfirmation() {
           </div>
         </section>
 
-        <div className="mt-auto text-center md:col-span-2 md:mt-0">
+        <div className="mt-auto text-center lg:col-span-2 lg:mt-0 lg:text-left">
           <Button variant="link" asChild className="h-11">
             <Link to="/home">Back to Campus Plans</Link>
           </Button>

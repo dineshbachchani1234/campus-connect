@@ -162,7 +162,7 @@ export function AddToCalendar() {
           </Label>
         </section>
 
-        <div className="mt-auto space-y-2">
+        <div className="mt-auto space-y-2 md:mt-2">
           <Button size="xl" onClick={handleDone}>
             <CalendarPlusIcon /> Add to calendar
           </Button>

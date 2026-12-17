@@ -125,7 +125,7 @@ export function HomeFeed() {
         </div>
 
         {status === 'loading' && (
-          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3" role="status" aria-label="Loading plans">
+          <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3" role="status" aria-label="Loading plans">
             <PlanCardSkeleton />
             <PlanCardSkeleton />
             <PlanCardSkeleton />
@@ -170,7 +170,7 @@ export function HomeFeed() {
               <h2 id={`day-${day}`} className="text-sm font-semibold text-muted-foreground">
                 {DAY_NAME[day]} · {dayPlans.length} {dayPlans.length === 1 ? 'plan' : 'plans'}
               </h2>
-              <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+              <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
                 {dayPlans.map((plan) => (
                   <li key={plan.id}>
                     <PlanCard plan={plan} joined={joinedPlanIds.includes(plan.id)} />
