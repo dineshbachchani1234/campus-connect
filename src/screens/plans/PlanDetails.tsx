@@ -138,7 +138,7 @@ export function PlanDetails() {
     <>
       <ScreenHeader title="Plan details" back="/home" />
       {/* Laptops: details on the left, what you can do on the right, so nothing stretches across the screen */}
-      <Screen className="gap-5 pb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
+      <Screen className="gap-5 pb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:content-start lg:items-start lg:gap-10">
         <div className="flex min-w-0 flex-col gap-5">
           {/* Title block */}
           <section className="space-y-3">
@@ -331,7 +331,7 @@ export function PlanDetails() {
       {/* Join stays in reach without scrolling: a bar above the tabs on phones and tablets, in the side panel on laptops */}
       {!joined && (
         <div className="sticky bottom-[calc(3.5rem+1px)] z-10 border-t bg-background/95 backdrop-blur md:bottom-0 lg:hidden">
-          <div className="mx-auto w-full max-w-(--content-max) space-y-2 px-4 py-3 md:px-8">{joinPanel}</div>
+          <div className="w-full max-w-(--content-max) space-y-2 px-4 py-3 md:px-8">{joinPanel}</div>
         </div>
       )}
 

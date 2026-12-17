@@ -8,6 +8,7 @@ import {
   Dice5Icon,
   DumbbellIcon,
   GlobeIcon,
+  ShapesIcon,
   LockIcon,
   UtensilsIcon,
   type LucideIcon,
@@ -43,6 +44,7 @@ const ACTIVITY_ICON: Record<Activity, LucideIcon> = {
   coffee: CoffeeIcon,
   fitness: DumbbellIcon,
   games: Dice5Icon,
+  other: ShapesIcon,
 }
 
 /** The placeholder follows the activity, so the example always fits */
@@ -52,6 +54,7 @@ const TITLE_EXAMPLE: Record<Activity, string> = {
   coffee: 'Coffee break',
   fitness: 'Gym session',
   games: 'Board games',
+  other: 'Walk to the Fens',
 }
 
 /** Campus spots people already use. Shown as chips under the field; tapping one fills it in. */
@@ -275,28 +278,14 @@ export function CreatePlan() {
             />
           </FormField>
 
-          <div className="grid gap-3">
-            <div className="grid gap-4 md:grid-cols-2">
-              <FormField label="Place on campus" required error={errorFor('place')}>
-                <Input
-                  {...field('place')}
-                  className={fieldInputClass}
-                  autoComplete="off"
-                  placeholder="e.g. Snell Library"
-                />
-              </FormField>
-              <FormField label="Where to find you" optional>
-                <Input
-                  {...field('placeDetail')}
-                  className={fieldInputClass}
-                  placeholder="e.g. 1st floor, near the cafe"
-                />
-              </FormField>
-            </div>
-            {/* Plain text field with suggestions as chips, so you can type any public spot */}
-            <div className="grid gap-2">
-              <p className="text-sm text-muted-foreground">Popular spots</p>
-              <div className="flex flex-wrap gap-2">
+          {/* Quick picks first, then a normal text field for any other public spot (feedback: no dropdown) */}
+          <FormField
+            label="Place on campus"
+            required
+            hint="Tap a popular spot, or type any public spot on campus."
+            error={errorFor('place')}
+            before={
+              <div className="flex flex-wrap gap-2 pb-1" role="group" aria-label="Popular spots">
                 {CAMPUS_SPOTS.map((s) => (
                   <Button
                     key={s}
@@ -314,8 +303,19 @@ export function CreatePlan() {
                   </Button>
                 ))}
               </div>
-            </div>
-          </div>
+            }
+          >
+            <Input
+              {...field('place')}
+              className={fieldInputClass}
+              autoComplete="off"
+              placeholder="Or type another spot..."
+            />
+          </FormField>
+
+          <FormField label="Where to find you" optional>
+            <Input {...field('placeDetail')} className={fieldInputClass} placeholder="e.g. 1st floor, near the cafe" />
+          </FormField>
 
           <ChipField id="days" label="Days" required error={errorFor('days')}>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

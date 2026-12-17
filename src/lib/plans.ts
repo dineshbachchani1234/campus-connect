@@ -9,6 +9,7 @@ export const ACTIVITY_LABEL: Record<Activity, string> = {
   coffee: 'Coffee',
   fitness: 'Fitness',
   games: 'Games',
+  other: 'Other',
 }
 
 export const TIME_WINDOW_LABEL: Record<TimeWindow, string> = {

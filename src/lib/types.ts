@@ -6,7 +6,7 @@ export type Day = (typeof DAYS)[number]
 export const TIME_WINDOWS = ['morning', 'afternoon', 'evening'] as const
 export type TimeWindow = (typeof TIME_WINDOWS)[number]
 
-export const ACTIVITIES = ['study', 'food', 'coffee', 'fitness', 'games'] as const
+export const ACTIVITIES = ['study', 'food', 'coffee', 'fitness', 'games', 'other'] as const
 export type Activity = (typeof ACTIVITIES)[number]
 
 export interface Person {

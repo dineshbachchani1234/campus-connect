@@ -1,4 +1,4 @@
-import { useId, type ReactElement } from 'react'
+import { useId, type ReactElement, type ReactNode } from 'react'
 import { cloneElement } from 'react'
 import { FieldLabelText } from '@/components/FieldLabel'
 import { Label } from '@/components/ui/label'
@@ -18,6 +18,8 @@ interface Props {
   required?: boolean
   /** Adds "(optional)" to the label */
   optional?: boolean
+  /** Shown between the label and the input, e.g. quick picks */
+  before?: ReactNode
   /** One input element, e.g. <Input /> or <Textarea /> */
   children: ReactElement<Record<string, unknown>>
 }
@@ -27,7 +29,7 @@ interface Props {
  * Feedback #2: paper had no text entry affordance. Real inputs with visible
  * focus rings and inline errors fix that.
  */
-export function FormField({ label, hint, error, required, optional, children }: Props) {
+export function FormField({ label, hint, error, required, optional, before, children }: Props) {
   const id = useId()
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
   return (
@@ -37,6 +39,7 @@ export function FormField({ label, hint, error, required, optional, children }: 
           {label}
         </FieldLabelText>
       </Label>
+      {before}
       {cloneElement(children, {
         id,
         'aria-invalid': error ? true : undefined,

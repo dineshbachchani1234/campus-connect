@@ -80,7 +80,7 @@ export function Profile() {
     <>
       <ScreenHeader title="Profile" />
       {/* Laptops: your schedule on the left, classes and account on the right */}
-      <Screen className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <Screen className="lg:grid lg:grid-cols-2 lg:content-start lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
             <span

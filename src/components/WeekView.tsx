@@ -102,7 +102,7 @@ export function WeekView({ plans, joinedPlanIds, campusDays }: Props) {
               </Link>
             </p>
           ) : (
-            <ul className="grid gap-3 md:grid-cols-2">
+            <ul className="grid gap-3 lg:grid-cols-2">
               {selectedPlans.map((plan) => (
                 <li key={plan.id}>
                   <PlanCard plan={plan} joined={joinedPlanIds.includes(plan.id)} />

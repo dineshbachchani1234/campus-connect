@@ -52,7 +52,7 @@ export function MyGroups() {
             <h2 id="ready-heading" className="text-sm font-semibold text-muted-foreground">
               Ready to make weekly
             </h2>
-            <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
               {readyToRepeat.map((p) => (
                 <li key={p.id} className="grid gap-3 rounded-xl border border-dashed p-4">
                   <div>
@@ -86,7 +86,7 @@ export function MyGroups() {
               }
             />
           ) : (
-            <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+            <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
               {[...groups].reverse().map((g) => (
                 <li key={g.id} ref={g.id === newGroupId ? newRef : undefined}>
                   <GroupCard group={g} isNew={g.id === newGroupId} />

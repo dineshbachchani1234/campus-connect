@@ -11,7 +11,7 @@ const NO_NAV = ['/', '/signup', '/login', '/setup']
 /** List screens that use the full width for a grid of cards */
 const WIDE = ['/home', '/groups']
 /** Forms and detail screens that switch to two columns on laptops */
-const MEDIUM = ['/create', '/plans/:id', '/plans/:id/joined', '/profile']
+const MEDIUM = ['/create', '/plans/:id', '/plans/:id/joined', '/profile', '/chat/:id']
 
 function contentMaxFor(pathname: string, showNav: boolean) {
   if (!showNav) return '28rem'

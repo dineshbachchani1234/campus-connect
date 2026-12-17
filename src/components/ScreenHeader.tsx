@@ -21,7 +21,7 @@ export function ScreenHeader({ title, back, action, subtitle }: Props) {
   const longPress = useLongPress(() => useDemoMode.getState().openPanel())
   return (
     <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto w-full max-w-(--content-max) px-4 pt-4 pb-3 md:px-8 md:pt-6">
+      <div className="w-full max-w-(--content-max) px-4 pt-4 pb-3 md:px-8 md:pt-6">
         <div className="flex min-h-10 items-center gap-2">
           {back && (
             <Button
